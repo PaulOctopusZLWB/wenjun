@@ -361,7 +361,9 @@ def test_ingest_import_unnamed_audio_uses_completion_time_minus_duration(tmp_pat
     source = tmp_path / "sample_data"
     audio_path = source / "新录音.wav"
     _write_tiny_wav(audio_path)
-    completed_at = datetime.fromisoformat("2026-07-14T16:10:11+08:00")
+    local_tz = datetime.now().astimezone().tzinfo
+    completed_at = datetime(2026, 7, 14, 16, 10, 11, tzinfo=local_tz)
+    expected_start = datetime(2026, 7, 14, 16, 10, 10, tzinfo=local_tz)
     os.utime(audio_path, (completed_at.timestamp(), completed_at.timestamp()))
     config = AppConfig(data_dir=tmp_path / "data", obsidian_vault=tmp_path / "vault")
 
@@ -373,7 +375,7 @@ def test_ingest_import_unnamed_audio_uses_completion_time_minus_duration(tmp_pat
         row = fetch_all(conn, "select recorded_at, local_raw_path from audio_files")[0]
     finally:
         conn.close()
-    assert row["recorded_at"] == "2026-07-14T16:10:10.000+08:00"
+    assert row["recorded_at"] == expected_start.isoformat(timespec="milliseconds")
     assert Path(str(row["local_raw_path"])).parent.name == "2026-07-14"
 
 

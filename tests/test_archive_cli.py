@@ -147,6 +147,8 @@ shutil.copy2(source, target)
 
 
 def test_archive_run_group_cli_requires_command_for_command_backend(tmp_path: Path) -> None:
+    import re
+
     result = CliRunner().invoke(
         app,
         [
@@ -162,7 +164,9 @@ def test_archive_run_group_cli_requires_command_for_command_backend(tmp_path: Pa
     )
 
     assert result.exit_code == 2
-    assert "--archive-command is required when --archive-backend command" in result.output
+    plain = re.sub(r"\x1b\[[0-9;]*m", "", result.output)
+    normalized = " ".join(plain.replace("│", " ").split())
+    assert "--archive-command is required when --archive-backend command" in normalized
 
 
 def test_archive_cleanup_cli_removes_verified_retained_local_audio(tmp_path: Path) -> None:

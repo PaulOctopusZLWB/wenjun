@@ -78,7 +78,9 @@ def test_unnamed_recording_uses_completion_time_minus_duration(tmp_path: Path) -
     device_root = tmp_path / "phone"
     source_audio = device_root / "新录音.wav"
     _write_tiny_wav(source_audio)
-    completed_at = datetime.fromisoformat("2026-07-14T16:10:11+08:00")
+    local_tz = datetime.now().astimezone().tzinfo
+    completed_at = datetime(2026, 7, 14, 16, 10, 11, tzinfo=local_tz)
+    expected_start = datetime(2026, 7, 14, 16, 10, 10, tzinfo=local_tz)
     os.utime(source_audio, (completed_at.timestamp(), completed_at.timestamp()))
     adapter = LocalDirectoryFileImportAdapter(device_roots=[device_root], device_label="Phone")
 
@@ -87,7 +89,7 @@ def test_unnamed_recording_uses_completion_time_minus_duration(tmp_path: Path) -
         tmp_path / "raw",
     )
 
-    assert imported.recorded_at == "2026-07-14T16:10:10.000+08:00"
+    assert imported.recorded_at == expected_start.isoformat(timespec="milliseconds")
     assert imported.local_raw_path.parent.name == "2026-07-14"
 
 
@@ -95,7 +97,9 @@ def test_unnamed_recording_moves_to_actual_start_date_across_midnight(tmp_path: 
     device_root = tmp_path / "phone"
     source_audio = device_root / "recording.wav"
     _write_tiny_wav(source_audio)
-    completed_at = datetime.fromisoformat("2026-07-15T00:00:00+08:00")
+    local_tz = datetime.now().astimezone().tzinfo
+    completed_at = datetime(2026, 7, 15, 0, 0, 0, tzinfo=local_tz)
+    expected_start = datetime(2026, 7, 14, 23, 59, 59, tzinfo=local_tz)
     os.utime(source_audio, (completed_at.timestamp(), completed_at.timestamp()))
     adapter = LocalDirectoryFileImportAdapter(device_roots=[device_root], device_label="Phone")
 
@@ -104,7 +108,7 @@ def test_unnamed_recording_moves_to_actual_start_date_across_midnight(tmp_path: 
         tmp_path / "raw",
     )
 
-    assert imported.recorded_at == "2026-07-14T23:59:59.000+08:00"
+    assert imported.recorded_at == expected_start.isoformat(timespec="milliseconds")
     assert imported.local_raw_path.parent.name == "2026-07-14"
 
 
