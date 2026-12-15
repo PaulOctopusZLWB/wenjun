@@ -1,0 +1,41 @@
+.DS_Store
+.venv/
+.pytest_cache/
+.ruff_cache/
+.smoke-data/
+.smoke-vault/
+.smoke-nas/
+.smoke-launchd/
+.smoke-config.toml
+data/
+runtime/
+build/
+__pycache__/
+*.py[cod]
+
+# Local sample recordings and scratch/probe dirs — never commit
+sample_data/
+.tmp/
+.worktrees/
+
+# Frontend (web control panel) build + deps — never commit
+web/node_modules/
+web/dist/
+web/*.tsbuildinfo
+web/test-results/
+web/playwright-report/
+
+# Machine-specific runtime config (absolute paths / credentials) — keep local
+.env
+config/local.toml
+config/deploy.toml
+config/data/
+
+# Personal scratch & local audit dirs — never commit
+tmp/
+work/
+outputs/
+
+# Native macOS status bar + HUD app build outputs
+macos/ZhiJiStatus/.build/
+macos/ZhiJiStatus/dist/

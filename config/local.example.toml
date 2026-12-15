@@ -1,0 +1,88 @@
+[paths]
+data_dir = "data"
+raw_audio_dir = "data/audio/raw"
+work_audio_dir = "data/audio/work"
+sqlite_path = "data/db/personal_context.sqlite"
+obsidian_vault = "~/Documents/WenJun/PersonalContext"
+nas_archive_root = "~/Documents/WenJun/Archive"
+identity_dir = "~/.wenjun"
+
+[identity]
+# owner_did is derived from (and bound to) the signing key by `pcn init`.
+# signing_key_path = "data/keys/pcn_ed25519.key"
+
+[device.dji_mic_3]
+enabled = true
+volume_root = "/Volumes"
+# DJI Mic storage may mount as "NO NAME" on macOS.
+volume_name_patterns = ["DJI*", "MIC*", "NO NAME"]
+audio_globs = ["**/*.WAV", "**/*.wav"]
+stable_seconds = 10
+
+[audio]
+target_sample_rate_hz = 16000
+target_channels = 1
+target_sample_format = "s16"
+
+[vad]
+backend = "mock"
+threshold = 0.03
+model_id = "fsmn-vad"
+# model_revision = "v2.0.4"
+min_speech_ms = 300
+merge_gap_ms = 800
+max_chunk_ms = 120000
+chunk_overlap_ms = 1000
+
+[session]
+session_gap_minutes = 20
+cross_midnight_policy = "start_date"
+
+[asr]
+backend = "mock"
+# command = "python3 scripts/asr_wrapper_example.py"
+language = "zh"
+model_name = "sensevoice"
+model_id = "iic/SenseVoiceSmall"
+model_version = "funasr-sensevoice-local"
+
+[llm]
+backend = "rule_based"
+# command = "python3 scripts/llm_wrapper_example.py"
+# To use the official Zhipu GLM cloud model (text-only), export GLM_API_KEY and set:
+#   backend = "command"
+#   command = "python3 scripts/glm_llm_wrapper.py"
+# GLM_MODEL defaults to glm-4-flash; raw audio is never sent (CommandLLMAdapter strips paths).
+send_person_names = true
+send_speaker_labels = true
+max_chunk_tokens = 6000
+
+[obsidian]
+edit_grace_seconds = 120
+# Optional: protect curated vaults from ever receiving auto-generated PersonalContext notes.
+# protected_vaults = ["~/Documents/Obsidian/WorkVault"]
+
+[knowledge]
+# Optional: curated Obsidian knowledge vault for read-only glossary bridge and approval-gated deposits.
+# vault = "~/Documents/Obsidian/KnowledgeVault"
+# topic_dirs = ["Topics", "Projects", "Architecture"]
+runner = "external_agent"  # external_agent | llm_api | codex_cli
+# api_base_url = "https://api.openai.com/v1"
+# api_model = "gpt-4o-mini"
+# api_key_env = "PCN_KNOWLEDGE_API_KEY"
+
+[priors]
+# Optional DingTalk calendar prior integration (requires external `dws` CLI). Disabled by default.
+dingtalk_enabled = false
+
+[tasks]
+lease_seconds = 1800
+max_retries = 3
+
+[logging]
+log_dir = "data/logs"
+level = "INFO"
+
+[archive]
+backend = "filesystem"
+# command = "rsync -a {source_path} {archive_path}"

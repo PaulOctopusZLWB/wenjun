@@ -1,0 +1,565 @@
+/* ============================================================
+   Control Room — design system (persona: 单一技术主用户, 私人记忆档案)
+   冷峻 Dashboard (Cold Slate) · 单一强调色=活跃 · 语义状态色 · 等宽数字 · 8pt 节奏
+   ------------------------------------------------------------
+   TOKEN ARCHITECTURE
+     · SHARED block (geometry / type / spacing / radius) lives ONCE on :root
+       and inherits into both themes — identical proportions light & dark.
+     · COLOR blocks differ only in hex: :root(/[data-theme=light]) = LIGHT,
+       :root[data-theme="dark"] = the existing 深空底 dark palette.
+     · Back-compat aliases (--panel, --panel-2, --ok, --err, --shadow, --s1..s7,
+       --r1..r3) keep every existing styles.css reference resolving, zero churn.
+   ============================================================ */
+
+/* ---- SHARED: palette-independent geometry / type / spacing ---- */
+:root {
+  /* fonts */
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+  --sans: "PingFang SC", "Microsoft YaHei", -apple-system, ui-sans-serif, system-ui, sans-serif;
+
+  /* spacing scale (8pt + one sanctioned half-step) */
+  --space-1: 2px;  --s1: var(--space-1);
+  --space-2: 4px;  --s2: var(--space-2);
+  --space-2h: 6px; --s2h: var(--space-2h); /* the one sanctioned half-step (absorbs stray 5/6/7px) */
+  --space-3: 8px;  --s3: var(--space-3);
+  --space-4: 12px; --s4: var(--space-4);
+  --space-5: 16px; --s5: var(--space-5);
+  --space-6: 24px; --s6: var(--space-6);
+  --space-7: 32px; --s7: var(--space-7);
+
+  /* radius */
+  --radius-sm: 6px;  --r1: var(--radius-sm);
+  --radius-md: 8px;  --r2: var(--radius-md);
+  --radius-lg: 12px; --r3: var(--radius-lg);
+  --radius-btn: 7px; /* 设计稿:按钮 7px(控件 6 / 卡片 8–12 之间) */
+  --radius-pill: 999px;
+
+  /* motion (design handoff): control-state / card-move / entrance + the one easing */
+  --t-fast: 120ms;
+  --t-move: 240ms;
+  --t-enter: 400ms;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+
+  /* glass panels: pair the per-theme --glass-bg with this blur radius */
+  --glass-blur: 14px;
+
+  /* speaker palette — SAME values in both themes; chip text is always --chip-fg
+     so labels stay legible on these mid-bright fills light & dark */
+  --spk-self: #7fd1a8;
+  --spk-1: #5fb8d4;
+  --spk-2: #d4a75f;
+  --spk-3: #b48ce0;
+  --spk-purple: #8b7ae8; /* 紫强调 — second aurora hue / 情绪 progress line */
+  --chip-fg: #04121a;
+
+  /* type scale (8 real steps, collapsing the audited ~16 sizes) */
+  --fs-xs:  11px;  /* meta / badges / hints */
+  --fs-sm:  12px;  /* secondary labels */
+  --fs-base:13px;  /* body default */
+  --fs-md:  14px;  /* emphasis / transcript reading text */
+  --fs-lg:  16px;  /* section + h1 headings */
+  --fs-xl:  20px;  /* donut-center / insight numbers */
+  --fs-2xl: 28px;  /* secondary big stats */
+  --fs-3xl: 40px;  /* home headline numeral */
+  /* design-handoff additions: 卡片标题 15 / 页标题 21 */
+  --fs-card-title: 15px;
+  --fs-page-title: 21px;
+
+  /* line-heights (CJK-tuned) */
+  --lh-tight:   1.2;
+  --lh-snug:    1.5;
+  --lh-relaxed: 1.65;
+
+  /* weights */
+  --fw-normal: 400; --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700;
+
+  /* control sizing (one height ladder for all interactive elements) */
+  --control-h:    30px;
+  --control-h-sm: 24px;
+  --control-pad-x: 12px;
+  --control-pad-x-sm: 8px;
+
+  /* app shell: 216px 主导航侧栏 + 1fr 内容(design handoff 全局框架) */
+  --sidebar-w: 216px;
+  --statusbar-h: 46px;
+
+  /* page-width strategy — three deliberate, centered widths by tab type */
+  --page-w-reading: 1100px; /* 首页 · 观点 · 设置 — comfortable reading measure */
+  --page-w-wide:    1440px; /* 录入 · 审核 — two-col workbench, never full-bleed */
+  --page-w-canvas:  1600px; /* 声纹 — the projection map is the hero */
+
+  /* one rail width for both two-col tabs (replaces ingest 340 / review 260) */
+  --rail-w: 300px;
+  --rail-w-proj: 240px;  /* 声纹 projection-controls rail */
+  --col-people-w: 380px; /* 声纹 cluster/people column (the primary identify path) */
+
+  /*
+   * ───────────── STACKING CONTEXT MAP (single source of z-index truth) ─────────────
+   * Use these tokens — never raw z-index numbers. Gapped so layers can be inserted later.
+   * Stacking-context creators in the app: .workbench (overflow:hidden), .vmap-stage
+   * (position:relative + isolation), every .panel/.card/.panel-scroll (isolation:isolate),
+   * and #overlay-root (the portal target). RULE: any floating UI that must cover other
+   * content lives in #overlay-root (via <Portal>), so it is never clipped and stacks by token.
+   */
+  --z-ambient: -1;        /* AmbientBackground — behind the canvas content, above body bg */
+  --z-base: 0;            /* normal flow */
+  --z-raised: 10;         /* sticky-ish bits inside a panel */
+  --z-canvas-overlay: 20; /* absolute UI INSIDE a canvas/card (vmap tooltip/rect/note) — stays local */
+  --z-sticky: 100;        /* sticky table/list headers, in-flow toolbars */
+  --z-dropdown: 700;      /* portalled menus / select popovers */
+  --z-toast: 800;         /* transient toasts (below modal, so a modal covers them) */
+  --z-modal: 1000;        /* command palette, shortcut sheet, dialogs */
+  --z-modal-top: 1100;    /* a confirm/nested dialog above a modal */
+}
+
+/* ---- LIGHT colors (default / fallback) ---- */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* elevation ladder (page → surface → surface-2 → elev) */
+  --bg:         #eef1f6;   /* page: cool light slate, NOT pure white */
+  --surface:    #f7f9fc;   /* primary panels/rails (设计稿: 侧栏底) */
+  --surface-2:  #fbfcfe;   /* inset wells: inputs, textareas, list rows, canvas backdrop */
+  --elev:       #ffffff;   /* floated cards (设计稿: 卡片) */
+  --panel:      var(--surface);   /* back-compat alias for existing markup */
+  --panel-2:    var(--surface-2); /* back-compat alias (inputs read this today) */
+
+  /* borders */
+  --border:        #e2e8f0;  /* hairline divider */
+  --border-strong: #cfd6e0;  /* control outline / interactive edge */
+
+  /* text */
+  --text:       #1a212c;   /* primary */
+  --text-2:     #5a6572;   /* secondary labels */
+  --text-dim:   #8c95a5;   /* meta/hints */
+  --text-muted: var(--text-2);
+
+  /* accent (深青, AA on white); ONLY live/active/focus/progress */
+  --accent:     #0891b2;
+  --accent-2:   #0e7490;   /* hover/pressed accent text */
+  --accent-fg:  #ffffff;   /* text ON a filled accent button */
+  --accent-dim: rgba(8, 145, 178, 0.10);   /* active pill / selected-row fill */
+  --accent-glow: rgba(8, 145, 178, 0.18);
+
+  /* semantic status */
+  --success: #0e8a5f;  --ok: var(--success);
+  --warn:    #b5740a;
+  --danger:  #c43d3d;  --err: var(--danger);
+  --pending: #8c95a5;
+
+  /* sidebar ground — one step below --bg so the nav rail reads as chrome */
+  --side: #f7f9fc;
+
+  /* glass surfaces (全局状态条 / 浮层) — combine with backdrop-filter: blur(var(--glass-blur)) */
+  --glass-bg: rgba(255, 255, 255, 0.8);
+
+  /* ambient background layer inputs */
+  --ambient-grid-line: rgba(8, 145, 178, 0.04);
+  --ambient-aurora-a: rgba(8, 145, 178, 0.08);
+  --ambient-aurora-b: rgba(139, 122, 232, 0.07);
+
+  /* elevation shadows */
+  --shadow-1: 0 1px 2px rgba(20, 30, 45, 0.06), 0 1px 1px rgba(20, 30, 45, 0.04);
+  --shadow-2: 0 4px 16px -6px rgba(20, 30, 45, 0.18), 0 1px 2px rgba(20, 30, 45, 0.06);
+  --shadow: var(--shadow-1); /* back-compat alias */
+
+  /* scrollbar */
+  --scrollbar-thumb: #cfd6e0;
+  --scrollbar-thumb-hover: #b4becd;
+}
+
+/* ---- DARK colors (= today's 深空底 palette, refined) ---- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg:         #08090d;
+  --surface:    #10131a;
+  --surface-2:  #0e1015;   /* inset wells — THE token every textarea/input reads */
+  --elev:       #12161d;   /* 浮起卡片 (Dialog/Toast/⌘K) */
+  --panel:      var(--surface);
+  --panel-2:    var(--surface-2);
+
+  --border:        #1d222d;
+  --border-strong: #2a3140;
+
+  --text:       #e8ebf0;
+  --text-2:     #99a3b2;
+  --text-dim:   #626d7d;
+  --text-muted: var(--text-2);
+
+  --accent:     #35d5ee;   /* electric cyan — live/active/focus only */
+  --accent-2:   #7ae4f5;
+  --accent-fg:  #04121a;   /* dark text ON a filled accent button/chip */
+  --accent-dim: rgba(53, 213, 238, 0.10);
+  --accent-glow: rgba(53, 213, 238, 0.18);
+
+  --success: #3ddc97;  --ok: var(--success);
+  --warn:    #f0bb4e;
+  --danger:  #f57373;  --err: var(--danger);
+  --pending: #626d7d;
+
+  /* sidebar ground — one step below --bg so the nav rail reads as chrome */
+  --side: #0a0c10;
+
+  /* glass surfaces (全局状态条 / 浮层) — combine with backdrop-filter: blur(var(--glass-blur)) */
+  --glass-bg: rgba(16, 19, 26, 0.72);
+
+  /* ambient background layer inputs */
+  --ambient-grid-line: rgba(53, 213, 238, 0.035);
+  --ambient-aurora-a: rgba(53, 213, 238, 0.11);
+  --ambient-aurora-b: rgba(139, 122, 232, 0.09);
+
+  --shadow-1: 0 1px 0 rgba(255,255,255,.02) inset, 0 4px 12px -8px rgba(0,0,0,.7);
+  --shadow-2: 0 1px 0 rgba(255,255,255,.025) inset, 0 8px 24px -12px rgba(0,0,0,.7);
+  --shadow: var(--shadow-1);
+
+  --scrollbar-thumb: #2a3140;
+  --scrollbar-thumb-hover: #3a4356;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+html { scrollbar-color: var(--scrollbar-thumb) transparent; scrollbar-width: thin; }
+/* Atmosphere (grid/aurora/vignette) lives in the <AmbientBackground> layer at --z-ambient,
+   so the body paints the pure page color only. */
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: var(--fs-base);
+  line-height: var(--lh-snug);
+  -webkit-font-smoothing: antialiased;
+}
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+.dim { color: var(--text-dim); }
+.muted { color: var(--text-2); }
+h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: .01em; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: var(--radius-pill); border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ---- motion: only meaningful state ---- */
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+/* 呼吸点(运行中元素专用):不透明度 + 光环双呼吸,2s 周期。 */
+@keyframes breathe {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 4px var(--accent-glow); }
+  50% { opacity: .45; box-shadow: 0 0 0 7px transparent; }
+}
+/* 卡片角落辉光的缓慢呼吸(待审卡等 hero 元素)。 */
+@keyframes glowpulse { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+@keyframes slidein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+.live { color: var(--accent); }
+.live-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+  display: inline-block; box-shadow: 0 0 0 4px var(--accent-glow);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+.segment-enter { animation: slidein .18s ease-out; }
+@media (prefers-reduced-motion: reduce) { .live-dot, .segment-enter, .spinner { animation: none !important; } }
+.spinner { display: inline-block; width: 11px; height: 11px; border: 2px solid var(--accent-dim); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -1px; }
+
+/* ---- buttons (full state matrix) — ONE control-height ladder ---- */
+button {
+  font-family: inherit; font-size: var(--fs-base); font-weight: var(--fw-medium); color: var(--text);
+  background: linear-gradient(180deg, var(--elev), var(--panel-2));
+  border: 1px solid var(--border-strong); border-radius: var(--radius-btn);
+  min-height: var(--control-h); padding: 0 var(--control-pad-x);
+  cursor: pointer; transition: border-color .12s, background .12s, color .12s, box-shadow .12s;
+  display: inline-flex; align-items: center; gap: var(--s2h); white-space: nowrap;
+}
+button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-2); }
+button:active:not(:disabled) { transform: translateY(.5px); }
+/* ONE focus ring for every interactive element (atoms + every custom clickable). */
+button:focus-visible,
+.segmented-btn:focus-visible, .nav-mode-btn:focus-visible, .scope-btn:focus-visible,
+.list-row:focus-visible, .row-btn:focus-visible, .rq-item:focus-visible,
+.home-card:focus-visible, .home-recent-item:focus-visible, .suggestion-row:focus-visible,
+.scope-day-row:focus-visible, .dyn-transition:focus-visible,
+.vmap-method button:focus-visible, .vmap-colormode button:focus-visible,
+.proj-method button:focus-visible, .vmap-legend-item:focus-visible,
+.chip-btn:focus-visible, .level-toggle:focus-visible, .turn-text .evi:focus-visible {
+  outline: none; box-shadow: 0 0 0 2px var(--accent-glow), 0 0 0 1px var(--accent);
+}
+button:disabled { opacity: .45; cursor: default; }
+button[aria-busy="true"], .pending { opacity: .75; cursor: progress; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+button.primary:hover:not(:disabled) { border-color: var(--accent); box-shadow: 0 0 18px -6px var(--accent-glow); color: var(--accent-fg); filter: brightness(1.05); }
+/* Destructive confirm (Dialog 危险按钮): err 填充 + 深色文字,hover 不变色只提亮。 */
+button.danger { background: var(--err); border-color: var(--err); color: #1a0808; font-weight: var(--fw-semibold); }
+button.danger:hover:not(:disabled) { border-color: var(--err); color: #1a0808; filter: brightness(1.06); box-shadow: 0 0 18px -6px color-mix(in srgb, var(--err) 40%, transparent); }
+/* 按钮/行内的 mono 快捷键角标(esc / ⌘↵ / ↵ / ⇥)。 */
+.key-hint {
+  font-family: var(--mono); font-size: 10px; font-weight: var(--fw-normal);
+  color: inherit; opacity: .75;
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-radius: 4px; padding: 0 4px; margin-left: 2px;
+}
+button.ghost { min-height: var(--control-h-sm); background: transparent; border-color: var(--border); color: var(--text-2); padding: 0 var(--control-pad-x-sm); }
+button.ghost:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+button.icon-btn { min-height: var(--control-h-sm); padding: var(--s2h); border-radius: var(--r1); }
+
+/* ---- inputs / textareas / selects: ONE base rule (THE white-box fix) ----
+   Every input, textarea, and select reads --surface-2 / --text / --border-strong,
+   so none can fall through to the browser UA default white box in either theme. */
+input, textarea, select {
+  font: inherit; font-size: var(--fs-base);
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r1);
+}
+input, select { height: var(--control-h); padding: 0 var(--control-pad-x); }
+select { font-size: var(--fs-sm); cursor: pointer; }
+textarea { padding: var(--s3) var(--control-pad-x); line-height: var(--lh-snug); resize: vertical; min-height: calc(var(--control-h) * 2); }
+input::placeholder, textarea::placeholder { color: var(--text-dim); }
+input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: none; border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-glow), 0 0 0 1px var(--accent);
+}
+.icon { width: 16px; height: 16px; display: inline-block; vertical-align: -3px; flex: none; }
+
+/* ============================================================
+   CONSOLIDATED COMPONENT PRIMITIVES (token-driven recipes the
+   per-feature classes reference; class names are kept intact).
+   ============================================================ */
+
+/* ---- SEGMENTED CONTROL — one recipe for all 8 audited toggles ----
+   .nav-mode/.vmap-method/.vmap-colormode/.proj-method/.people-scope/.level-toggle
+   all opt into this pill-shaped container + button recipe; the top-level
+   bottom-border .tab strip stays intentionally distinct. */
+.segmented,
+.nav-mode {
+  display: inline-flex; gap: var(--s1); padding: var(--s1);
+  background: var(--panel-2); border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+}
+.segmented-btn,
+.nav-mode-btn {
+  flex: 1; min-height: var(--control-h-sm); padding: 0 var(--control-pad-x);
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
+  border: 0; border-radius: var(--radius-pill); background: transparent;
+  color: var(--text-2); font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-medium);
+  cursor: pointer; box-shadow: none; white-space: nowrap;
+  transition: color .12s, background .12s;
+}
+.segmented-btn:hover:not(:disabled),
+.nav-mode-btn:hover:not(:disabled) { color: var(--text); background: transparent; }
+.segmented-btn[aria-selected="true"], .segmented-btn.active,
+.nav-mode-btn[aria-selected="true"], .nav-mode-btn.active {
+  background: var(--accent-dim); color: var(--accent-2); font-weight: var(--fw-semibold);
+}
+.segmented-btn:disabled, .nav-mode-btn:disabled { opacity: .45; cursor: default; }
+
+/* ---- LIST ROW — one interactive-row recipe (hover + selected) ----
+   .row-btn is the canonical base; .rq-item/.home-recent-item/.suggestion-row/
+   .scope-day-row/.dyn-transition share the same radius/hover/selected glow. */
+.list-row,
+.rq-item, .home-recent-item, .suggestion-row, .scope-day-row, .dyn-transition {
+  width: 100%; display: flex; align-items: center; gap: var(--s3);
+  padding: var(--s2h) var(--s4);
+  border: 1px solid transparent; border-radius: var(--radius-sm);
+  background: transparent; color: var(--text-2); text-align: left;
+  font: inherit; cursor: pointer;
+  transition: border-color .12s, background .12s, color .12s;
+}
+.list-row:hover:not(:disabled),
+.rq-item:hover:not(:disabled), .home-recent-item:hover:not(:disabled),
+.scope-day-row:hover, .dyn-transition:hover {
+  background: var(--panel-2); color: var(--text); border-color: var(--border);
+}
+.list-row.selected, .list-row.active,
+.rq-item.active, .home-recent-item.selected {
+  background: var(--accent-dim); color: var(--accent-2); border-color: var(--accent);
+}
+
+/* ---- TAG — neutral mini-pill (confidence/emo/vp-badge family) ---- */
+.tag,
+.confidence-chip, .emo-chip, .vp-badge {
+  display: inline-flex; align-items: center; gap: var(--s2);
+  padding: 2px var(--s3); border-radius: var(--radius-pill);
+  font-size: var(--fs-xs); border: 1px solid var(--border); background: var(--panel-2);
+  color: var(--text-2);
+}
+
+/* ---- TOOLBAR / ACTION ROW — one gap token (--s3) ---- */
+.toolbar,
+.session-actions, .turn-actions, .vp-result-actions, .people-add, .vmap-actions {
+  display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap;
+}
+.toolbar--between { justify-content: space-between; }
+
+/* ---- theme toggle (sun/moon) in the header ---- */
+.theme-toggle { padding: var(--s2h); line-height: 0; }
+
+/* ---- pipeline spine ---- */
+.spine { display: flex; gap: var(--s1); align-items: center; }
+.stage {
+  display: inline-flex; align-items: center; gap: var(--s2h);
+  color: var(--text-dim); padding: var(--s2h) var(--s4); background: none; border: 1px solid transparent;
+  border-radius: var(--radius-pill); cursor: pointer; font: inherit; font-size: var(--fs-sm); transition: color .12s, background .12s;
+}
+.stage:hover:not(:disabled) { color: var(--text); background: var(--panel-2); }
+.stage.active { color: var(--accent); font-weight: var(--fw-semibold); }
+.stage.done { color: var(--text-2); }
+.stage.focused { box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); }
+.sep { color: var(--border-strong); margin: 0 -2px; }
+
+/* ---- progress ---- */
+.progress { display: flex; align-items: center; gap: var(--s4); font-size: var(--fs-sm); }
+.progress-label { color: var(--text-2); }
+.progress-pct { color: var(--accent); }
+.progress-track { width: 120px; height: 6px; background: var(--panel-2); border: 1px solid var(--border); border-radius: var(--radius-pill); overflow: hidden; }
+.progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent-dim), var(--accent)); border-radius: var(--radius-pill); transition: width .35s ease; box-shadow: 0 0 12px -2px var(--accent-glow); }
+@media (prefers-reduced-motion: reduce) { .progress-bar { transition: none; } }
+.progress-eta { color: var(--text-dim); }
+.progress-stages { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); font-size: var(--fs-xs); color: var(--text-dim); }
+.progress-stage { display: inline-flex; align-items: center; gap: var(--s2); }
+.progress-stage-label { color: var(--text-2); }
+.progress-stage-track { width: 64px; height: 4px; background: var(--panel-2); border: 1px solid var(--border); border-radius: var(--radius-pill); overflow: hidden; flex: none; }
+.progress-stage-bar { height: 100%; background: linear-gradient(90deg, var(--accent-dim), var(--accent)); border-radius: var(--radius-pill); transition: width .35s ease; }
+@media (prefers-reduced-motion: reduce) { .progress-stage-bar { transition: none; } }
+.progress-stage .num { color: var(--text-2); }
+
+/* ---- cards / sections ---- */
+.section-title { font-size: var(--fs-xs); font-weight: var(--fw-semibold); letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); margin: var(--s5) 0 var(--s3); display: flex; align-items: center; gap: var(--s2h); }
+.section-title:first-child { margin-top: 0; }
+.card { background: var(--elev); border: 1px solid var(--border); border-radius: var(--r2); padding: var(--s5); box-shadow: var(--shadow); isolation: isolate; }
+/* card modifiers (layout spec): hero = lifted lg-radius tile; inset = sub-well. */
+.card--hero { border-radius: var(--radius-lg); box-shadow: var(--shadow-2); }
+.card--inset { background: var(--surface-2); box-shadow: none; }
+
+.device-card { display: grid; gap: var(--s2); padding: var(--s4); border: 1px solid var(--border); border-radius: var(--r2); margin-bottom: var(--s3); background: var(--elev); box-shadow: var(--shadow); }
+.device-card.device { border-color: var(--accent-dim); }
+.device-card .dev-head { display: flex; align-items: center; gap: var(--s2h); font-size: var(--fs-xs); }
+.device-card strong { font-size: var(--fs-md); }
+.path { color: var(--text-dim); font-size: var(--fs-xs); font-family: var(--mono); word-break: break-all; }
+
+/* ---- list rows (days / sessions / tasks) ---- */
+.row-btn { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: var(--s3); text-align: left; background: transparent; border: 1px solid transparent; border-radius: var(--r1); padding: var(--s2h) var(--control-pad-x-sm); color: var(--text-2); cursor: pointer; font: inherit; }
+.row-btn:hover:not(:disabled) { background: var(--panel-2); color: var(--text); border-color: var(--border); }
+.row-btn.selected { background: var(--accent-dim); color: var(--accent-2); border-color: var(--accent); }
+.row-btn .count { font-family: var(--mono); font-size: var(--fs-xs); color: var(--text-dim); }
+.row-btn.selected .count { color: var(--accent); }
+.day-end { display: flex; align-items: center; gap: var(--s2h); }
+
+/* ---- session row: select button + inline rename/delete icon buttons ---- */
+.session-row { display: flex; align-items: center; gap: var(--s1); border-radius: var(--r1); }
+.session-row .session-row-main { flex: 1 1 auto; min-width: 0; }
+.session-row-action { flex: 0 0 auto; opacity: 0; color: var(--text-dim); font-size: var(--fs-sm); line-height: 1; }
+.session-row:hover .session-row-action,
+.session-row.selected .session-row-action { opacity: 1; }
+.session-row-action:hover:not(:disabled) { color: var(--text); background: var(--panel-2); }
+
+/* ---- task list controls (filter + retry-all) ---- */
+.task-list-controls { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin: var(--s2) 0 var(--s2h); font-size: var(--fs-sm); }
+.task-filter { display: flex; align-items: center; gap: var(--s2); color: var(--text-2); cursor: pointer; }
+
+/* ---- BADGE — status outline pill (one recipe; color via .s-* semantics) ---- */
+.badge { font-size: var(--fs-xs); padding: 1px var(--s2h); border-radius: var(--radius-pill); border: 1px solid var(--border-strong); color: var(--text-dim); white-space: nowrap; }
+.badge.s-accepted { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
+.badge.s-rejected { color: var(--err); border-color: color-mix(in srgb, var(--err) 40%, transparent); }
+.badge.s-needs_fix { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
+.badge.s-pending_review, .badge.s-blocked { color: var(--pending); }
+.badge.s-info { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+.badge.s-draft { color: var(--pending); }
+.badge.s-edited { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
+.badge.s-published { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
+
+/* ---- transcript timeline ---- */
+/* CHIP — filled colored speaker pill; text uses --chip-fg (fixed dark ink) so it stays
+   legible on the mid-bright speaker fills in BOTH themes. */
+.chip { font-size: var(--fs-xs); color: var(--chip-fg); border-radius: var(--radius-pill); padding: 2px var(--s3); font-weight: var(--fw-semibold); white-space: nowrap; }
+.segment-row { background: var(--panel); border: 1px solid var(--border); border-left-width: 3px; border-radius: var(--r2); padding: var(--s4); transition: background .12s, border-color .12s; }
+.segment-row:hover { border-color: var(--border-strong); }
+.segment-row.hl { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 22px -8px var(--accent-glow); background: var(--panel-2); }
+/* Transcript/reading text shares ONE leading (CJK-tuned) across the whole app. */
+.seg-text, .turn-text, .vp-turn-text { font-size: var(--fs-md); line-height: var(--lh-relaxed); color: var(--text); }
+.seg-text { margin: var(--s3) 0 0; }
+.status.s-accepted { color: var(--ok); } .status.s-rejected { color: var(--err); } .status.s-needs_fix { color: var(--warn); } .status.s-pending_review { color: var(--pending); }
+
+/* mini waveform */
+.wave { display: inline-flex; align-items: center; gap: var(--s1); height: 22px; }
+.wave i { width: 2px; background: var(--accent-dim); border-radius: 2px; transition: background .12s; }
+.wave.playing i { background: var(--accent); }
+
+/* ---- viewpoint ---- */
+/* Viewpoint cards are <button>s for keyboard reach; override the base inline-flex button
+   layout so each card is a full-width block with claim stacked above its metadata. */
+.viewpoint { display: flex; flex-direction: column; align-items: flex-start; width: 100%; min-height: 0; text-align: left; white-space: normal; padding: var(--s4); border: 1px solid var(--border); border-radius: var(--r2); margin: var(--s3) 0; cursor: pointer; background: var(--elev); transition: border-color .12s, box-shadow .12s; }
+.viewpoint:hover { border-color: var(--accent); box-shadow: 0 0 18px -10px var(--accent-glow); }
+.viewpoint .claim { font-size: var(--fs-base); line-height: var(--lh-snug); }
+.viewpoint .meta { font-size: var(--fs-xs); color: var(--text-dim); margin-top: var(--s2); }
+
+/* ---- guided empty state ---- */
+.empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s4); text-align: center; color: var(--text-dim); padding: var(--s7) var(--s5); height: 100%; }
+.empty .empty-icon { width: 44px; height: 44px; color: var(--border-strong); }
+.empty h3 { color: var(--text-2); font-weight: var(--fw-medium); font-size: var(--fs-lg); }
+.empty p { margin: 0; max-width: 360px; }
+
+/* ---- loading / inspector / workflow primitives ---- */
+.skeleton { display: grid; gap: var(--s3); width: 100%; }
+.skeleton-row {
+  display: block;
+  height: var(--control-h);
+  border-radius: var(--r1);
+  border: 1px solid var(--border);
+  background: linear-gradient(90deg, var(--panel-2), var(--surface), var(--panel-2));
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.2s ease-in-out infinite;
+}
+@keyframes skeleton-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .skeleton-row { animation: none; } }
+
+.inspector-panel { display: grid; gap: var(--s4); align-content: start; isolation: isolate; }
+.inspector-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s4); }
+.inspector-subtitle { margin: var(--s2) 0 0; font-size: var(--fs-sm); line-height: var(--lh-snug); }
+.inspector-actions { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; justify-content: flex-end; }
+.inspector-body { display: grid; gap: var(--s4); min-width: 0; }
+
+.workflow-stepper { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s3); }
+.workflow-step {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--r1);
+  background: var(--panel-2);
+}
+.workflow-step-icon { display: inline-flex; align-items: center; color: var(--text-dim); }
+.workflow-step-main { min-width: 0; display: grid; gap: var(--s1); }
+.workflow-step-label { font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--text); }
+.workflow-step-detail { font-size: var(--fs-xs); color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.workflow-step-action { display: inline-flex; justify-content: flex-end; }
+.workflow-step[data-state="current"], .workflow-step[data-state="running"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent-glow); }
+.workflow-step[data-state="complete"] .workflow-step-icon,
+.workflow-step[data-state="complete"] .workflow-step-label { color: var(--ok); }
+.workflow-step[data-state="blocked"] .workflow-step-icon,
+.workflow-step[data-state="blocked"] .workflow-step-label { color: var(--pending); }
+.workflow-step[data-state="error"] .workflow-step-icon,
+.workflow-step[data-state="error"] .workflow-step-label { color: var(--err); }
+@media (min-width: 900px) {
+  .workflow-stepper { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+  .workflow-step { align-content: start; grid-template-columns: auto minmax(0, 1fr); }
+  .workflow-step-action { grid-column: 1 / -1; justify-content: flex-start; }
+}
+
+/* ---- toast (success / error 两形态,设计稿 1f) ---- */
+.toasts { position: fixed; right: var(--s5); bottom: var(--s5); display: flex; flex-direction: column; gap: var(--s3); z-index: var(--z-toast); }
+.toast { background: var(--elev); border: 1px solid var(--border-strong); border-left-width: 3px; border-radius: 10px; padding: var(--s4) var(--s5); box-shadow: 0 12px 32px -12px rgba(0, 0, 0, .6); max-width: 360px; font-size: var(--fs-sm); animation: slidein .2s ease-out; }
+.toast .t-title { font-weight: var(--fw-semibold); }
+.toast--error { border-color: color-mix(in srgb, var(--err) 40%, transparent); }
+.toast--error .t-title { color: var(--err); }
+.toast--success { border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
+.toast--success .t-title { color: var(--ok); }
+.toast .toast-action { margin-top: var(--s3); font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--accent-2); border-color: var(--accent); background: var(--accent-dim); }
+.toast--success .toast-action { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); background: color-mix(in srgb, var(--ok) 12%, transparent); }
+.toast .toast-action:hover:not(:disabled) { box-shadow: 0 0 14px -6px var(--accent-glow); }
+@media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
