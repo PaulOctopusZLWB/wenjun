@@ -1,21 +1,22 @@
 /* ============================================================
-   Control Room — design system (persona: 单一技术主用户, 私人记忆档案)
-   冷峻 Dashboard (Cold Slate) · 单一强调色=活跃 · 语义状态色 · 等宽数字 · 8pt 节奏
+   WenJun (闻君) — Executive Precision Design System
+   高效商务 · 简洁快速 · 全操作明确触发响应
+   Royal Indigo / Executive Cobalt + Acoustic Emerald + Architectural Slate
    ------------------------------------------------------------
    TOKEN ARCHITECTURE
      · SHARED block (geometry / type / spacing / radius) lives ONCE on :root
        and inherits into both themes — identical proportions light & dark.
-     · COLOR blocks differ only in hex: :root(/[data-theme=light]) = LIGHT,
-       :root[data-theme="dark"] = the existing 深空底 dark palette.
+     · COLOR blocks differ only in hex: :root(/[data-theme=light]) = Executive Paper,
+       :root[data-theme="dark"] = Obsidian Slate (zero neon clutter).
      · Back-compat aliases (--panel, --panel-2, --ok, --err, --shadow, --s1..s7,
        --r1..r3) keep every existing styles.css reference resolving, zero churn.
    ============================================================ */
 
 /* ---- SHARED: palette-independent geometry / type / spacing ---- */
 :root {
-  /* fonts */
-  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
-  --sans: "PingFang SC", "Microsoft YaHei", -apple-system, ui-sans-serif, system-ui, sans-serif;
+  /* fonts — crisp executive CJK + Latin pairing */
+  --mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --sans: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, ui-sans-serif, system-ui, sans-serif;
 
   /* spacing scale (8pt + one sanctioned half-step) */
   --space-1: 2px;  --s1: var(--space-1);
@@ -79,9 +80,9 @@
   --control-pad-x: 12px;
   --control-pad-x-sm: 8px;
 
-  /* app shell: 216px 主导航侧栏 + 1fr 内容(design handoff 全局框架) */
-  --sidebar-w: 216px;
-  --statusbar-h: 46px;
+  /* app shell: 224px 主导航侧栏 + 1fr 内容(52px 商务快捷状态条) */
+  --sidebar-w: 224px;
+  --statusbar-h: 52px;
 
   /* page-width strategy — three deliberate, centered widths by tab type */
   --page-w-reading: 1100px; /* 首页 · 观点 · 设置 — comfortable reading measure */
@@ -90,8 +91,8 @@
 
   /* one rail width for both two-col tabs (replaces ingest 340 / review 260) */
   --rail-w: 300px;
-  --rail-w-proj: 240px;  /* 声纹 projection-controls rail */
-  --col-people-w: 380px; /* 声纹 cluster/people column (the primary identify path) */
+  --rail-w-proj: 308px;  /* 声纹 projection-controls rail */
+  --col-people-w: 372px; /* 声纹 cluster/people column (the primary identify path) */
 
   /*
    * ───────────── STACKING CONTEXT MAP (single source of z-index truth) ─────────────
@@ -112,115 +113,119 @@
   --z-modal-top: 1100;    /* a confirm/nested dialog above a modal */
 }
 
-/* ---- LIGHT colors (default / fallback) ---- */
+/* ---- LIGHT colors (Executive Paper & Graphite) ---- */
 :root,
 :root[data-theme="light"] {
   color-scheme: light;
 
   /* elevation ladder (page → surface → surface-2 → elev) */
-  --bg:         #eef1f6;   /* page: cool light slate, NOT pure white */
-  --surface:    #f7f9fc;   /* primary panels/rails (设计稿: 侧栏底) */
-  --surface-2:  #fbfcfe;   /* inset wells: inputs, textareas, list rows, canvas backdrop */
-  --elev:       #ffffff;   /* floated cards (设计稿: 卡片) */
-  --panel:      var(--surface);   /* back-compat alias for existing markup */
-  --panel-2:    var(--surface-2); /* back-compat alias (inputs read this today) */
+  --bg:         #f4f6f9;   /* architectural light stone */
+  --surface:    #ffffff;   /* crisp executive panel */
+  --surface-2:  #f1f4f9;   /* inset wells: inputs, textareas, list rows */
+  --elev:       #ffffff;   /* elevated cards */
+  --panel:      var(--surface);   /* back-compat alias */
+  --panel-2:    var(--surface-2); /* back-compat alias */
 
-  /* borders */
-  --border:        #e2e8f0;  /* hairline divider */
-  --border-strong: #cfd6e0;  /* control outline / interactive edge */
+  /* borders (3:1+ crisp structural hierarchy) */
+  --border:        #dce2ec;  /* hairline divider */
+  --border-strong: #c2ccd9;  /* control outline / interactive edge */
 
-  /* text */
-  --text:       #1a212c;   /* primary */
-  --text-2:     #5a6572;   /* secondary labels */
-  --text-dim:   #8c95a5;   /* meta/hints */
+  /* text (WCAG AAA/AA high legibility) */
+  --text:       #0f172a;   /* primary graphite ink */
+  --text-2:     #475569;   /* secondary slate */
+  --text-dim:   #64748b;   /* meta/hints */
   --text-muted: var(--text-2);
 
-  /* accent (深青, AA on white); ONLY live/active/focus/progress */
-  --accent:     #0891b2;
-  --accent-2:   #0e7490;   /* hover/pressed accent text */
-  --accent-fg:  #ffffff;   /* text ON a filled accent button */
-  --accent-dim: rgba(8, 145, 178, 0.10);   /* active pill / selected-row fill */
-  --accent-glow: rgba(8, 145, 178, 0.18);
+  /* brand accent — Royal Executive Blue */
+  --accent:     #2563eb;
+  --accent-2:   #1d4ed8;   /* hover/active deep indigo */
+  --accent-fg:  #ffffff;   /* crisp white on filled primary buttons */
+  --accent-dim: rgba(37, 99, 235, 0.09);
+  --accent-glow: rgba(37, 99, 235, 0.22);
 
-  /* semantic status */
-  --success: #0e8a5f;  --ok: var(--success);
-  --warn:    #b5740a;
-  --danger:  #c43d3d;  --err: var(--danger);
-  --pending: #8c95a5;
+  /* semantic status (Acoustic Emerald / Executive Amber / Crimson) */
+  --success: #059669;  --ok: var(--success);
+  --warn:    #d97706;
+  --danger:  #dc2626;  --err: var(--danger);
+  --pending: #64748b;
 
-  /* sidebar ground — one step below --bg so the nav rail reads as chrome */
-  --side: #f7f9fc;
+  /* sidebar ground — distinct chrome rail */
+  --side: #eceff5;
 
-  /* glass surfaces (全局状态条 / 浮层) — combine with backdrop-filter: blur(var(--glass-blur)) */
-  --glass-bg: rgba(255, 255, 255, 0.8);
+  /* glass surfaces */
+  --glass-bg: rgba(255, 255, 255, 0.88);
 
-  /* ambient background layer inputs */
-  --ambient-grid-line: rgba(8, 145, 178, 0.04);
-  --ambient-aurora-a: rgba(8, 145, 178, 0.08);
-  --ambient-aurora-b: rgba(139, 122, 232, 0.07);
+  /* restrained architectural ambient layer */
+  --ambient-grid-line: rgba(15, 23, 42, 0.024);
+  --ambient-aurora-a: rgba(37, 99, 235, 0.035);
+  --ambient-aurora-b: rgba(5, 150, 105, 0.025);
 
-  /* elevation shadows */
-  --shadow-1: 0 1px 2px rgba(20, 30, 45, 0.06), 0 1px 1px rgba(20, 30, 45, 0.04);
-  --shadow-2: 0 4px 16px -6px rgba(20, 30, 45, 0.18), 0 1px 2px rgba(20, 30, 45, 0.06);
-  --shadow: var(--shadow-1); /* back-compat alias */
+  /* crisp elevation shadows */
+  --shadow-1: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 1px rgba(15, 23, 42, 0.03);
+  --shadow-2: 0 10px 28px -10px rgba(15, 23, 42, 0.14), 0 2px 6px -2px rgba(15, 23, 42, 0.06);
+  --shadow: var(--shadow-1);
 
   /* scrollbar */
-  --scrollbar-thumb: #cfd6e0;
-  --scrollbar-thumb-hover: #b4becd;
+  --scrollbar-thumb: #c5cfdf;
+  --scrollbar-thumb-hover: #9aa8be;
 }
 
-/* ---- DARK colors (= today's 深空底 palette, refined) ---- */
+/* ---- DARK colors (Obsidian Executive Slate — calm, crisp, zero neon) ---- */
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg:         #08090d;
-  --surface:    #10131a;
-  --surface-2:  #0e1015;   /* inset wells — THE token every textarea/input reads */
-  --elev:       #12161d;   /* 浮起卡片 (Dialog/Toast/⌘K) */
+  --bg:         #0b0e14;
+  --surface:    #131822;
+  --surface-2:  #0f131b;   /* inset wells */
+  --elev:       #171d29;   /* elevated executive cards */
   --panel:      var(--surface);
   --panel-2:    var(--surface-2);
 
-  --border:        #1d222d;
-  --border-strong: #2a3140;
+  --border:        #222a39;
+  --border-strong: #313c52;
 
-  --text:       #e8ebf0;
-  --text-2:     #99a3b2;
-  --text-dim:   #626d7d;
+  --text:       #f1f5f9;
+  --text-2:     #9ba7bc;
+  --text-dim:   #6d7a91;
   --text-muted: var(--text-2);
 
-  --accent:     #35d5ee;   /* electric cyan — live/active/focus only */
-  --accent-2:   #7ae4f5;
-  --accent-fg:  #04121a;   /* dark text ON a filled accent button/chip */
-  --accent-dim: rgba(53, 213, 238, 0.10);
-  --accent-glow: rgba(53, 213, 238, 0.18);
+  --accent:     #3b82f6;   /* executive cobalt — clean contrast on dark */
+  --accent-2:   #60a5fa;
+  --accent-fg:  #ffffff;   /* crisp white text on filled primary controls */
+  --accent-dim: rgba(59, 130, 246, 0.13);
+  --accent-glow: rgba(59, 130, 246, 0.28);
 
-  --success: #3ddc97;  --ok: var(--success);
-  --warn:    #f0bb4e;
-  --danger:  #f57373;  --err: var(--danger);
-  --pending: #626d7d;
+  --success: #10b981;  --ok: var(--success);
+  --warn:    #f59e0b;
+  --danger:  #ef4444;  --err: var(--danger);
+  --pending: #6d7a91;
 
-  /* sidebar ground — one step below --bg so the nav rail reads as chrome */
-  --side: #0a0c10;
+  /* sidebar ground — quiet architectural rail */
+  --side: #0e1219;
 
-  /* glass surfaces (全局状态条 / 浮层) — combine with backdrop-filter: blur(var(--glass-blur)) */
-  --glass-bg: rgba(16, 19, 26, 0.72);
+  /* glass surfaces */
+  --glass-bg: rgba(15, 19, 27, 0.82);
 
-  /* ambient background layer inputs */
-  --ambient-grid-line: rgba(53, 213, 238, 0.035);
-  --ambient-aurora-a: rgba(53, 213, 238, 0.11);
-  --ambient-aurora-b: rgba(139, 122, 232, 0.09);
+  /* restrained executive atmosphere */
+  --ambient-grid-line: rgba(148, 163, 184, 0.028);
+  --ambient-aurora-a: rgba(59, 130, 246, 0.055);
+  --ambient-aurora-b: rgba(16, 185, 129, 0.035);
 
-  --shadow-1: 0 1px 0 rgba(255,255,255,.02) inset, 0 4px 12px -8px rgba(0,0,0,.7);
-  --shadow-2: 0 1px 0 rgba(255,255,255,.025) inset, 0 8px 24px -12px rgba(0,0,0,.7);
+  --shadow-1: 0 1px 0 rgba(255,255,255,.03) inset, 0 4px 12px -6px rgba(0,0,0,.55);
+  --shadow-2: 0 1px 0 rgba(255,255,255,.04) inset, 0 14px 32px -12px rgba(0,0,0,.72);
   --shadow: var(--shadow-1);
 
-  --scrollbar-thumb: #2a3140;
-  --scrollbar-thumb-hover: #3a4356;
+  --scrollbar-thumb: #2b3548;
+  --scrollbar-thumb-hover: #3e4c66;
 }
 
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; }
-html { scrollbar-color: var(--scrollbar-thumb) transparent; scrollbar-width: thin; }
+html {
+  accent-color: var(--accent);
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+  scrollbar-width: thin;
+}
 /* Atmosphere (grid/aurora/vignette) lives in the <AmbientBackground> layer at --z-ambient,
    so the body paints the pure page color only. */
 body {
@@ -237,10 +242,13 @@ body {
 .muted { color: var(--text-2); }
 h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: .01em; }
 
-::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: var(--radius-pill); border: 2px solid transparent; background-clip: padding-box; }
-::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); }
-::-webkit-scrollbar-track { background: transparent; }
+@supports not (scrollbar-color: auto) {
+  html { scrollbar-width: auto; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: var(--radius-pill); border: 2px solid transparent; background-clip: padding-box; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); }
+  ::-webkit-scrollbar-track { background: transparent; }
+}
 
 /* ---- motion: only meaningful state ---- */
 @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
@@ -263,18 +271,36 @@ h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: .01em; }
 @media (prefers-reduced-motion: reduce) { .live-dot, .segment-enter, .spinner { animation: none !important; } }
 .spinner { display: inline-block; width: 11px; height: 11px; border: 2px solid var(--accent-dim); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -1px; }
 
-/* ---- buttons (full state matrix) — ONE control-height ladder ---- */
+/* ---- buttons (full tactile state matrix) — unmistakable trigger response ---- */
+@keyframes busy-sweep {
+  from { background-position: 200% 0; }
+  to   { background-position: -200% 0; }
+}
+@keyframes confirm-pop {
+  0%   { box-shadow: 0 0 0 0 color-mix(in oklab, var(--ok) 45%, transparent); }
+  70%  { box-shadow: 0 0 0 6px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
 button {
   font-family: inherit; font-size: var(--fs-base); font-weight: var(--fw-medium); color: var(--text);
-  background: linear-gradient(180deg, var(--elev), var(--panel-2));
+  background: var(--elev);
   border: 1px solid var(--border-strong); border-radius: var(--radius-btn);
   min-height: var(--control-h); padding: 0 var(--control-pad-x);
-  cursor: pointer; transition: border-color .12s, background .12s, color .12s, box-shadow .12s;
-  display: inline-flex; align-items: center; gap: var(--s2h); white-space: nowrap;
+  cursor: pointer;
+  transition: border-color .13s var(--ease), background-color .13s var(--ease), color .13s var(--ease), box-shadow .13s var(--ease), transform 90ms var(--ease);
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2h); white-space: nowrap;
 }
-button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-2); }
-button:active:not(:disabled) { transform: translateY(.5px); }
-/* ONE focus ring for every interactive element (atoms + every custom clickable). */
+button:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent-2);
+  background: color-mix(in oklab, var(--accent) 5%, var(--elev));
+  box-shadow: 0 2px 8px -4px rgba(15, 23, 42, 0.22);
+}
+button:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+  box-shadow: none;
+}
+/* ONE high-contrast focus ring (WCAG 1.4.11 >= 3:1 + forced-colors safe). */
 button:focus-visible,
 .segmented-btn:focus-visible, .nav-mode-btn:focus-visible, .scope-btn:focus-visible,
 .list-row:focus-visible, .row-btn:focus-visible, .rq-item:focus-visible,
@@ -283,15 +309,40 @@ button:focus-visible,
 .vmap-method button:focus-visible, .vmap-colormode button:focus-visible,
 .proj-method button:focus-visible, .vmap-legend-item:focus-visible,
 .chip-btn:focus-visible, .level-toggle:focus-visible, .turn-text .evi:focus-visible {
-  outline: none; box-shadow: 0 0 0 2px var(--accent-glow), 0 0 0 1px var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--accent-glow);
 }
-button:disabled { opacity: .45; cursor: default; }
-button[aria-busy="true"], .pending { opacity: .75; cursor: progress; }
-button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
-button.primary:hover:not(:disabled) { border-color: var(--accent); box-shadow: 0 0 18px -6px var(--accent-glow); color: var(--accent-fg); filter: brightness(1.05); }
-/* Destructive confirm (Dialog 危险按钮): err 填充 + 深色文字,hover 不变色只提亮。 */
-button.danger { background: var(--err); border-color: var(--err); color: #1a0808; font-weight: var(--fw-semibold); }
-button.danger:hover:not(:disabled) { border-color: var(--err); color: #1a0808; filter: brightness(1.06); box-shadow: 0 0 18px -6px color-mix(in srgb, var(--err) 40%, transparent); }
+button:disabled { opacity: .45; cursor: default; transform: none; }
+button[aria-busy="true"], .pending {
+  opacity: .88;
+  cursor: progress;
+  background-image: linear-gradient(110deg, transparent 30%, color-mix(in oklab, var(--accent) 16%, transparent) 50%, transparent 70%);
+  background-size: 220% 100%;
+  animation: busy-sweep 1.2s linear infinite;
+}
+button.is-confirmed {
+  border-color: var(--ok);
+  color: var(--ok);
+  background: color-mix(in oklab, var(--ok) 10%, var(--elev));
+  animation: confirm-pop 480ms var(--ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  button[aria-busy="true"], .pending, button.is-confirmed { animation: none !important; }
+  button:active:not(:disabled) { transform: none; }
+}
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); font-weight: var(--fw-semibold); }
+button.primary:hover:not(:disabled) {
+  border-color: var(--accent-2);
+  background: color-mix(in oklab, var(--accent) 88%, #000);
+  box-shadow: 0 6px 16px -6px var(--accent-glow);
+  color: var(--accent-fg);
+}
+button.primary:active:not(:disabled) {
+  background: color-mix(in oklab, var(--accent) 80%, #000);
+}
+button.danger { background: var(--err); border-color: var(--err); color: #ffffff; font-weight: var(--fw-semibold); }
+button.danger:hover:not(:disabled) { border-color: var(--err); color: #ffffff; filter: brightness(1.06); box-shadow: 0 6px 16px -6px color-mix(in oklab, var(--err) 40%, transparent); }
 /* 按钮/行内的 mono 快捷键角标(esc / ⌘↵ / ↵ / ⇥)。 */
 .key-hint {
   font-family: var(--mono); font-size: 10px; font-weight: var(--fw-normal);
@@ -551,15 +602,33 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   .workflow-step-action { grid-column: 1 / -1; justify-content: flex-start; }
 }
 
-/* ---- toast (success / error 两形态,设计稿 1f) ---- */
+/* ---- toast (executive status notification — icon + text + tactile dismiss) ---- */
 .toasts { position: fixed; right: var(--s5); bottom: var(--s5); display: flex; flex-direction: column; gap: var(--s3); z-index: var(--z-toast); }
-.toast { background: var(--elev); border: 1px solid var(--border-strong); border-left-width: 3px; border-radius: 10px; padding: var(--s4) var(--s5); box-shadow: 0 12px 32px -12px rgba(0, 0, 0, .6); max-width: 360px; font-size: var(--fs-sm); animation: slidein .2s ease-out; }
-.toast .t-title { font-weight: var(--fw-semibold); }
-.toast--error { border-color: color-mix(in srgb, var(--err) 40%, transparent); }
+.toast {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--s3);
+  background: var(--elev); border: 1px solid var(--border-strong); border-left-width: 3px;
+  border-radius: 10px; padding: var(--s4) var(--s4); box-shadow: var(--shadow-2);
+  min-width: 260px; max-width: 390px; font-size: var(--fs-sm); animation: slidein .18s var(--ease);
+}
+.toast-body { min-width: 0; display: grid; gap: 2px; }
+.toast-icon {
+  width: 20px; height: 20px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: var(--fw-bold); flex: none; margin-top: 1px;
+}
+.toast .t-title { font-weight: var(--fw-semibold); line-height: 1.35; }
+.toast--error { border-color: color-mix(in oklab, var(--err) 38%, var(--border)); border-left-color: var(--err); }
 .toast--error .t-title { color: var(--err); }
-.toast--success { border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
+.toast--error .toast-icon { background: color-mix(in oklab, var(--err) 14%, transparent); color: var(--err); }
+.toast--success { border-color: color-mix(in oklab, var(--ok) 36%, var(--border)); border-left-color: var(--ok); }
 .toast--success .t-title { color: var(--ok); }
-.toast .toast-action { margin-top: var(--s3); font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--accent-2); border-color: var(--accent); background: var(--accent-dim); }
-.toast--success .toast-action { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); background: color-mix(in srgb, var(--ok) 12%, transparent); }
-.toast .toast-action:hover:not(:disabled) { box-shadow: 0 0 14px -6px var(--accent-glow); }
+.toast--success .toast-icon { background: color-mix(in oklab, var(--ok) 14%, transparent); color: var(--ok); }
+.toast .toast-action { margin-top: var(--s2); width: fit-content; font-size: var(--fs-xs); min-height: 26px; font-weight: var(--fw-semibold); color: var(--accent-2); border-color: var(--accent); background: var(--accent-dim); }
+.toast--success .toast-action { color: var(--ok); border-color: color-mix(in oklab, var(--ok) 40%, transparent); background: color-mix(in oklab, var(--ok) 12%, transparent); }
+.toast .toast-action:hover:not(:disabled) { box-shadow: 0 2px 10px -4px var(--accent-glow); }
 @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
+@media (forced-colors: active) {
+  button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+    outline: 2px solid Highlight;
+    box-shadow: none;
+  }
+}

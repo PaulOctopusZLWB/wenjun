@@ -22,6 +22,28 @@ from personal_context_node.core.ports.file_import import FileImportPort, Importe
 from personal_context_node.storage.sqlite import connect, initialize
 from personal_context_node.tasks import enqueue_task_in_conn
 
+# Audio and video container formats accepted by direct folder scan and Web upload.
+# Non-WAV files are normalized to 16 kHz mono PCM WAV via system ffmpeg during ingest.
+SUPPORTED_AUDIO_EXTENSIONS: frozenset[str] = frozenset(
+    {
+        ".wav",
+        ".wave",
+        ".m4a",
+        ".mp3",
+        ".ogg",
+        ".opus",
+        ".flac",
+        ".webm",
+        ".mp4",
+        ".mov",
+        ".aac",
+    }
+)
+
+
+def is_supported_audio_filename(filename: str) -> bool:
+    return Path(filename).suffix.lower() in SUPPORTED_AUDIO_EXTENSIONS
+
 
 @dataclass(frozen=True)
 class IngestScanResult:
@@ -471,7 +493,7 @@ def _iter_audio_paths(*, source_dir: Path, recursive: bool) -> list[Path]:
             path
             for path in source_dir.iterdir()
             if path.is_file()
-            and path.suffix.lower() in {".wav", ".wave", ".m4a"}
+            and path.suffix.lower() in SUPPORTED_AUDIO_EXTENSIONS
             and not path.name.startswith(".")
         )
     paths: list[Path] = []
@@ -484,7 +506,7 @@ def _iter_audio_paths(*, source_dir: Path, recursive: bool) -> list[Path]:
             if name.startswith("."):
                 continue
             path = root_path / name
-            if path.suffix.lower() in {".wav", ".wave", ".m4a"}:
+            if path.suffix.lower() in SUPPORTED_AUDIO_EXTENSIONS:
                 paths.append(path)
     return sorted(paths)
 

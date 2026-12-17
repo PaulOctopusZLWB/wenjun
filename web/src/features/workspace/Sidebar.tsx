@@ -49,8 +49,11 @@ export function Sidebar({
   return (
     <aside className="sidebar">
       <div className="sidebar-logo">
-        <span className="sidebar-logo-mark" aria-hidden>知</span>
-        <span className="sidebar-logo-name">闻君</span>
+        <span className="sidebar-logo-mark" aria-hidden>闻</span>
+        <span className="sidebar-logo-title">
+          <span className="sidebar-logo-name">闻君</span>
+          <span className="sidebar-logo-sub num">WENJUN</span>
+        </span>
       </div>
 
       <button type="button" className="sidebar-search" onClick={onOpenPalette}>

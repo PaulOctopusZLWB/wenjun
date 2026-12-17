@@ -116,7 +116,47 @@ export function App() {
   const { toasts, push, pushAction, dismiss } = useToasts();
   const audio = useSegmentAudio();
   const [deepLinkFocus, setDeepLinkFocus] = useState<{ meetingId: string; segmentId: string; nonce: number } | null>(null);
+  const [quickUploading, setQuickUploading] = useState(false);
+  const [windowDragging, setWindowDragging] = useState(false);
+  const dragDepthRef = useRef(0);
   const lastHandledPlayRef = useRef<string | null>(null);
+
+  const handleQuickUploadFiles = useCallback(
+    async (files: File[]) => {
+      if (!files.length || quickUploading) return;
+      setQuickUploading(true);
+      try {
+        const res = await api.uploadAudioFiles(files, true);
+        pushAction(
+          `已上传导入 ${res.imported_files} 份音视频${res.duplicate_files ? `（跳过重复 ${res.duplicate_files} 份）` : ""}`,
+          "查看管道进度",
+          () => setTab("ingest")
+        );
+      } catch (err) {
+        push("音视频上传失败", err instanceof Error ? err.message : String(err), "error");
+      } finally {
+        setQuickUploading(false);
+      }
+    },
+    [push, pushAction, quickUploading, setTab]
+  );
+
+  const handleImportIcsFile = useCallback(
+    async (file: File) => {
+      try {
+        const text = await file.text();
+        const res = await api.syncIcsCalendar({ inline_ics_text: text, days_back: 60, days_ahead: 30 });
+        push(
+          `日程先验同步完成 · ${res.upserted} 场`,
+          res.skipped_cancelled ? `已自动忽略 ${res.skipped_cancelled} 场已取消会议` : `来源：${file.name}`,
+          "success"
+        );
+      } catch (err) {
+        push("ICS 日程导入失败", err instanceof Error ? err.message : String(err), "error");
+      }
+    },
+    [push]
+  );
 
   // Audio-anchored deep-link provenance (#play=<segment_id> from Obsidian or AI citations):
   // locates the segment's owning meeting, jumps Inbox straight to that utterance, and starts playback.
@@ -1440,8 +1480,47 @@ export function App() {
   }
 
   return (
-    <main className="workbench">
+    <main
+      className="workbench"
+      onDragEnter={(e) => {
+        if (!e.dataTransfer?.types?.includes("Files")) return;
+        e.preventDefault();
+        dragDepthRef.current += 1;
+        setWindowDragging(true);
+      }}
+      onDragOver={(e) => {
+        if (!e.dataTransfer?.types?.includes("Files")) return;
+        e.preventDefault();
+      }}
+      onDragLeave={(e) => {
+        if (!e.dataTransfer?.types?.includes("Files")) return;
+        e.preventDefault();
+        dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+        if (dragDepthRef.current === 0) setWindowDragging(false);
+      }}
+      onDrop={(e) => {
+        if (!e.dataTransfer?.files?.length) return;
+        e.preventDefault();
+        dragDepthRef.current = 0;
+        setWindowDragging(false);
+        const dropped = Array.from(e.dataTransfer.files);
+        if (dropped.length === 1 && dropped[0].name.toLowerCase().endsWith(".ics")) {
+          void handleImportIcsFile(dropped[0]);
+          return;
+        }
+        void handleQuickUploadFiles(dropped);
+      }}
+    >
       <AmbientBackground />
+      {windowDragging ? (
+        <div className="global-drop-overlay" role="status" aria-live="polite">
+          <div className="global-drop-card">
+            <Icon name="import" />
+            <strong>松开即可本地导入</strong>
+            <span>支持 WAV / M4A / MP3 / OGG / FLAC / MP4 音视频，或 .ics 日程文件</span>
+          </div>
+        </div>
+      ) : null}
       <Sidebar
         active={tab}
         onSelect={setTab}
@@ -1464,8 +1543,15 @@ export function App() {
           importProgress={import_progress}
           running={pipelineRunning}
           onGoPipeline={() => setTab("ingest")}
+          onUploadFiles={handleQuickUploadFiles}
+          onImportIcsFile={handleImportIcsFile}
+          uploading={quickUploading}
           theme={themeController.theme}
-          onToggleTheme={themeController.toggle}
+          onToggleTheme={() => {
+            const next = themeController.theme === "dark" ? "light" : "dark";
+            themeController.toggle();
+            push(next === "light" ? "已切换至亮色商务主题" : "已切换至暗色专注主题", undefined, "success");
+          }}
         />
         {renderTab()}
         <AudioDock />

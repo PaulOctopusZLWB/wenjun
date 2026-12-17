@@ -111,6 +111,8 @@ class AppConfig(BaseModel):
     knowledge_api_model: str | None = None
     knowledge_api_key_env: str = "PCN_KNOWLEDGE_API_KEY"
     dingtalk_priors_enabled: bool = False
+    ics_prior_paths: tuple[Path, ...] = ()
+    ics_prior_urls: tuple[str, ...] = ()
     # Feature extraction (CAM++ voiceprint + optional emotion2vec) tuning. batch_size caps how many
     # same-duration-bucket segments ride one funasr generate() call; auto gates the
     # transcribe/asr → extract_features pipeline edge (a pure leaf — never blocks sessions).
@@ -312,6 +314,12 @@ class AppConfig(BaseModel):
             ),
             "dingtalk_priors_enabled": raw.get("priors", {}).get(
                 "dingtalk_enabled", cls.model_fields["dingtalk_priors_enabled"].default
+            ),
+            "ics_prior_paths": tuple(
+                _resolve_path(base_dir, p) for p in (raw.get("priors", {}).get("ics_paths") or ())
+            ),
+            "ics_prior_urls": tuple(
+                str(u).strip() for u in (raw.get("priors", {}).get("ics_urls") or ()) if str(u).strip()
             ),
             "extraction_batch_size": raw.get("extraction", {}).get(
                 "batch_size",

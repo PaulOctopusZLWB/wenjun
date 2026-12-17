@@ -64,22 +64,30 @@ export function Toasts({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: (id:
     // we don't nest an assertive alert inside a polite status region (ARIA anti-pattern).
     // Portalled to #overlay-root so toasts are never clipped by the active tab's overflow.
     <Portal>
-    <div className="toasts">
-      {toasts.map((toast) => (
-        <div className={`toast toast--${toast.variant ?? "error"}`} key={toast.id} role="alert">
-          <div className="t-title">{toast.title}</div>
-          {toast.message ? <div className="dim">{toast.message}</div> : null}
-          {toast.actionLabel && toast.onAction ? (
-            <button className="toast-action" type="button" onClick={toast.onAction}>
-              {toast.actionLabel} <kbd className="key-hint">↵</kbd>
-            </button>
-          ) : null}
-          <button className="icon-btn ghost" type="button" aria-label="关闭通知" onClick={() => onDismiss(toast.id)}>
-            ×
-          </button>
-        </div>
-      ))}
-    </div>
+      <div className="toasts" role="region" aria-label="系统通知">
+        {toasts.map((toast) => {
+          const variant = toast.variant ?? "error";
+          return (
+            <div className={`toast toast--${variant}`} key={toast.id} role="alert">
+              <span className="toast-icon" aria-hidden="true">
+                {variant === "success" ? "✓" : "!"}
+              </span>
+              <div className="toast-body">
+                <div className="t-title">{toast.title}</div>
+                {toast.message ? <div className="dim">{toast.message}</div> : null}
+                {toast.actionLabel && toast.onAction ? (
+                  <button className="toast-action" type="button" onClick={toast.onAction}>
+                    {toast.actionLabel} <kbd className="key-hint">↵</kbd>
+                  </button>
+                ) : null}
+              </div>
+              <button className="icon-btn ghost" type="button" aria-label="关闭通知" onClick={() => onDismiss(toast.id)}>
+                ×
+              </button>
+            </div>
+          );
+        })}
+      </div>
     </Portal>
   );
 }

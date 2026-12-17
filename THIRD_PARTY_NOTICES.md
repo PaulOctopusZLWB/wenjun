@@ -15,6 +15,7 @@ This repository does **not** bundle proprietary or GPL-licensed binaries in its 
 | `fastapi` | MIT | Local control panel HTTP/SSE API |
 | `numpy` | BSD-3-Clause (with 0BSD/MIT/Zlib/CC0 components) | Audio & embedding vector computation |
 | `pydantic` | MIT | Configuration & API schema validation |
+| `python-multipart` | Apache-2.0 | Browser multipart file upload parsing (`POST /api/ingest/upload`) |
 | `pyyaml` | MIT | Markdown frontmatter & metadata parsing |
 | `scikit-learn` | BSD-3-Clause | Clustering & similarity utilities |
 | `scipy` | BSD-3-Clause | Signal processing & statistical scoring |
@@ -44,15 +45,17 @@ This repository does **not** bundle proprietary or GPL-licensed binaries in its 
 
 ---
 
-## 3. Optional Local ASR / Voiceprint / Emotion Stack (`--extra funasr`)
+## 3. Optional Local ASR / Voiceprint / Emotion Stack (`--extra funasr` / `--extra whisper` / `--extra mlx-whisper`)
 
-Installed only when the user opts in (`uv sync --extra funasr`):
+Installed only when the user opts in (`uv sync --extra funasr`, `uv sync --extra whisper`, or `uv sync --extra mlx-whisper`):
 
 | Component | License | Notes |
 | --- | --- | --- |
 | `funasr` | MIT | Local ASR / VAD / punctuation / speaker diarization runtime |
 | `modelscope` | Apache-2.0 | Model hub download client |
 | `torch`, `torchaudio` | BSD-3-Clause | Local PyTorch inference runtime |
+| `faster-whisper` | MIT | Optional multilingual CTranslate2 Whisper runtime (Linux / CUDA / CPU) |
+| `mlx-whisper` | MIT | Optional multilingual Apple Silicon MLX Whisper runtime (macOS arm64) |
 
 ### Pretrained Model Weights (Downloaded by User at Runtime — Not Shipped in Repository)
 

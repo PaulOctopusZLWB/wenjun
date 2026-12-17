@@ -2,24 +2,52 @@
 
 > **「此时相望不相闻，愿逐月华流照君。」** —— 张若虚《春江花月夜》
 >
-> 本地优先的个人语音上下文与声纹记忆节点：本地转写与声纹识人、`#play=` 原声锚点溯源、零依赖原生 MCP Server、以及带 Diff/Lint 人工签字门禁的 Obsidian 知识沉淀。
+> 本地优先的个人音频上下文与声纹记忆工作台：网页多格式拖拽入库、FunASR / faster-whisper / mlx-whisper 多引擎本地转写、CAM++ 声纹星图与主动校准、通用 `.ics`/CalDAV 日程先验、`#play=` 原声锚点溯源、零依赖原生 MCP Server，以及带 Diff/Lint 人工签字门禁的 Obsidian 知识沉淀。
 
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm--Noncommercial--1.0.0-blue.svg)](LICENSE)
 [![Commercial License](https://img.shields.io/badge/Commercial%20Use-Separate%20License%20Required-orange.svg)](COMMERCIAL_LICENSE.md)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)](pyproject.toml)
 
-[English](README.md) | 简体中文
+[English](README.md) | 简体中文 | [高清页面宣传片 (MP4)](docs/assets/wenjun-promo.mp4) | [独立交互宣传页](docs/showcase.html)
+
+<p align="center">
+  <img src="docs/assets/wenjun-demo.gif" alt="闻君高效商务工作台核心交互流程演示" width="100%" />
+</p>
+
+> 完整 37 秒 1440×810 高清页面宣传片：**[docs/assets/wenjun-promo.mp4](docs/assets/wenjun-promo.mp4)** · 直接用浏览器打开 **[docs/showcase.html](docs/showcase.html)** 可体验章节跳转播放与深/亮双商务主题对比。
+
+---
+
+## 界面预览
+
+| 深海石板暗色（收件箱 · ICS 日程先验 · Obsidian 双向联结） | 纸墨商务亮色（清晰文档审阅视图） |
+| --- | --- |
+| ![收件箱暗色主题](docs/assets/inbox-dark.png) | ![收件箱亮色主题](docs/assets/inbox-light.png) |
+
+| CAM++ 192D 声纹星图与出席身份闸机 | Obsidian 人机共治 Diff 人工签字台 |
+| --- | --- |
+| ![声纹云图](docs/assets/voiceprint-map.png) | ![Obsidian 签字门禁](docs/assets/obsidian-gate.png) |
+
+<details>
+<summary>查看 14 工具原生 MCP Server 配置与知识库实时领域词典反哺</summary>
+
+![MCP 与领域词典设置页](docs/assets/mcp-settings.png)
+
+</details>
 
 ---
 
 ## 核心特性
 
 - **100% 本地音频与声纹隐私**：原始录音、VAD 切分、ASR 转写、192 维 CAM++ 声纹向量、情绪特征与 SQLite 数据库全部留在本地；可选 LLM 接口仅接收剥离路径后的纯文本。
+- **零硬件网页拖拽上传（11 种音视频格式）**：不再绑定专用麦克风硬件，支持 `.wav` / `.m4a` / `.mp3` / `.ogg` / `.opus` / `.flac` / `.webm` / `.mp4` / `.mov` / `.aac` 全窗口拖拽或顶栏一键上传，后端按 1 MiB 分片流式落盘并经 `ffmpeg` 自动标准化为 16 kHz 单声道。
+- **多引擎本地转写（中英日多语种）**：同一 `ASRPort` 下同时支持 **FunASR**（中文高精度 + CAM++ 声纹分离）、**`faster-whisper`**（Linux / CUDA / CPU 多语种）与 **`mlx-whisper`**（Apple Silicon 原生加速）。
+- **通用 `.ics` / CalDAV 日历先验**：零外部依赖标准 RFC 5545 解析器，兼容 Google Calendar、Apple Calendar、Outlook、Nextcloud 等日历导出与订阅源，支持顶栏一键「导入日程」或 `wenjun priors sync-ics`，摆脱专有办公软件绑定。
 - **持续演进的声纹识人与主动学习**：通过 UMAP 2D 声纹图谱、匿名声源聚类和 **2 分钟高杠杆校准队列**，人工确认 1 个声源即可批量解锁多场会话归属，并记录人物 SCD Type 2 角色履历。
 - **`#play=seg_xxx` 音频锚点溯源**：会议上下文包、FTS5 全文检索结果与 Obsidian 笔记中的关键引文均附带可点击锚点，一键跳转并回放对应原声片段。
 - **零依赖原生 MCP Server（`wenjun-mcp`）**：内置标准 JSON-RPC 2.0 stdio MCP 服务（14 个工具），可直接接入 Claude Code、Cursor、Antigravity、Codex 等 AI Agent。
 - **人机签字门禁写入 Obsidian**：AI Agent 仅提交结构化写入提案，系统在隔离临时目录生成统一 Diff 并可选运行知识库自带 `tools/vault_lint.py` 预检，经人工在 Web 控制台点击签字后才原子落盘。
-- **Ed25519 签名记忆链**：人工确认的个人记忆卡片由本地 `0600` 权限 Ed25519 私钥签名并形成可验证哈希链。
+- **高效商务交互前端**：深海石板暗色与纸墨商务亮色双主题，所有上传、同步、复制、路由与主题切换操作均提供明确的即时视觉与状态反馈。
 
 ---
 
@@ -33,7 +61,7 @@
 - **商业授权**：上述商业场景须先获取书面商业授权，详见 [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md)。
 - **第三方依赖声明**：所有引入的第三方库与预训练模型权重均保持其各自原协议（MIT / BSD / Apache-2.0 / MPL-2.0 / LGPL-2.1），不受本项目非商用条款覆盖；详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
-> 关于 FFmpeg：处理 `.m4a` 等非 WAV 音频时，系统优先调用宿主机安装的 `ffmpeg`（`brew install ffmpeg` 或 `apt install ffmpeg`）。由于 `imageio-ffmpeg` 内嵌 GPL 编译版 `ffmpeg`，本项目已将其移出默认依赖，仅作为可选 extra（`--extra ffmpeg-bundled`）保留。
+> 关于 FFmpeg：处理 `.m4a` / `.mp3` / `.mp4` 等非 WAV 音视频时，系统优先调用宿主机安装的 `ffmpeg`（`brew install ffmpeg` 或 `apt install ffmpeg`）。由于 `imageio-ffmpeg` 内嵌 GPL 编译版 `ffmpeg`，本项目已将其移出默认依赖，仅作为可选 extra（`--extra ffmpeg-bundled`）保留。
 
 ---
 
@@ -42,8 +70,8 @@
 - macOS 或 Linux（核心 CLI 与 Web 控制台跨平台；`launchd` 定时服务与 `macos/ZhiJiStatus` 菜单栏伴侣仅面向 macOS）
 - Python **3.11+** 与 [uv](https://docs.astral.sh/uv/)
 - Node.js **18+**（构建 Web 控制台时需要）
-- 推荐安装系统 `ffmpeg`（用于导入 `.m4a` 等非 WAV 音频）
-- 可选：`uv sync --extra funasr`（启用本地真实中文/多语种 ASR、声纹与情绪推理）
+- 推荐安装系统 `ffmpeg`（用于自动转码 `.mp3` / `.m4a` / `.ogg` / `.mp4` 等格式）
+- 可选本地引擎：`--extra funasr`（中文 + 声纹分离）、`--extra whisper`（`faster-whisper`）或 `--extra mlx-whisper`（Apple Silicon）
 
 ---
 
@@ -70,27 +98,37 @@ uv run wenjun demo
 
 ---
 
-## 本地真实部署（FunASR + CAM++ 声纹分离）
+## 本地真实部署（多引擎 ASR 与通用日历先验）
+
+### 方案 A：FunASR + CAM++ 声纹分离（中文会议推荐）
 
 ```bash
-# 1. 安装本地 FunASR 推理运行时（torch / torchaudio / modelscope）
 uv sync --extra funasr
-
-# 2. 复制并编辑本地配置
 cp config/local.example.toml config/local.toml
-# 按需配置：
-#   [paths].obsidian_vault      -> 专用个人流水库（勿指向手工维护的主知识库）
-#   [obsidian].protected_vaults -> 写入保护清单，防止误写入重要知识库
-#   [knowledge].vault           -> 只读领域词典反哺 + 人工签字沉淀的目标 Obsidian 库
-#   [knowledge].topic_dirs      -> 需要提取领域热词的主题目录名
-#   [asr]                       -> backend = "funasr_server", mode = "diarize"
-
-# 3. 初始化工作区与健康检查
 uv run wenjun init --data-dir data --obsidian-vault ~/Documents/WenJun/PersonalContext
 uv run wenjun doctor --config config/local.toml
-
-# 4. 启动 Web 控制台（仅监听 127.0.0.1）
 ./scripts/start-web.sh config/local.toml
+```
+
+### 方案 B：多语种 Whisper（`faster-whisper` / Apple Silicon `mlx-whisper`）
+
+```bash
+# Linux / CUDA / CPU：
+uv sync --extra whisper
+# 或 Apple Silicon macOS（原生 MLX 加速）：
+uv sync --extra mlx-whisper
+
+cp config/whisper.example.toml config/local.toml
+# 在 config/local.toml 中选择 backend = "faster_whisper" / "mlx_whisper" / "whisper"
+./scripts/start-web.sh config/local.toml
+```
+
+### 导入通用 `.ics` / CalDAV 日历先验
+
+可直接在 Web 控制台顶栏点击「**导入日程**」上传任意 `.ics` 文件，或使用 CLI / `[priors]` 配置定期同步：
+
+```bash
+uv run wenjun priors sync-ics --config config/local.toml --path ~/Downloads/calendar.ics
 ```
 
 > CLI 同时提供 `wenjun` 与 `pcn`（兼容别名），以及 `wenjun-mcp` 与 `pcn-mcp`。
@@ -141,7 +179,7 @@ PCN_INSTALL_FUNASR=true docker compose run --rm personal-context-node doctor --c
 ## 开发、测试与贡献
 
 ```bash
-# 后端全量测试（含协议、SPDX 头与脱敏回归门禁）
+# 后端全量测试（含网页上传、Whisper、ICS 日历、协议、SPDX 头与脱敏回归门禁）
 uv run pytest -q
 
 # 前端测试与构建

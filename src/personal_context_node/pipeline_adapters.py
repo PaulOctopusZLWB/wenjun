@@ -144,7 +144,45 @@ def build_asr(
         if not asr_command and asr_precision == "fp16":
             command.extend(["--precision", "fp16"])
         return CommandASRAdapter(command=command, timeout_seconds=timeout_seconds)
-    raise ValueError("asr_backend must be 'mock', 'command', 'funasr', or 'funasr_server'")
+    if asr_backend in {"faster_whisper", "mlx_whisper", "whisper"}:
+        from personal_context_node.adapters.asr.persistent_command import PersistentCommandASRAdapter
+
+        engine_flag = {
+            "faster_whisper": "faster-whisper",
+            "mlx_whisper": "mlx-whisper",
+            "whisper": "auto",
+        }[asr_backend]
+        if asr_command:
+            command = shlex.split(asr_command)
+        else:
+            command = [
+                sys.executable,
+                str(_REPO_ROOT / "scripts/whisper_asr_wrapper.py"),
+                "--server",
+                "--engine",
+                engine_flag,
+                "--language",
+                language,
+                "--device",
+                asr_device,
+                "--precision",
+                asr_precision,
+            ]
+            if model_id and model_id != "iic/SenseVoiceSmall":
+                command.extend(["--model", model_id])
+            if model_version and model_version != "funasr-sensevoice-local":
+                command.extend(["--model-version", model_version])
+        adapter = PersistentCommandASRAdapter(
+            command=command,
+            timeout_seconds=timeout_seconds,
+            model_version=model_version if model_version != "funasr-sensevoice-local" else f"{engine_flag}-local",
+        )
+        adapter.model_name = engine_flag
+        return adapter
+    raise ValueError(
+        "asr_backend must be 'mock', 'command', 'funasr', 'funasr_server', "
+        "'faster_whisper', 'mlx_whisper', or 'whisper'"
+    )
 
 
 def build_llm(*, llm_backend: str, llm_command: str | None, timeout_seconds: float = 3600.0) -> LLMPort:

@@ -40,6 +40,7 @@ from personal_context_node.web.routes_status import router as status_router
 from personal_context_node.web.routes_tray import TraySubscriberTracker, router as tray_router
 from personal_context_node.web.routes_transcripts import router as transcripts_router
 from personal_context_node.web.routes_triage import router as triage_router
+from personal_context_node.web.routes_upload import router as upload_router
 from personal_context_node.web.routes_viewpoints import prompts_router, router as viewpoints_router
 from personal_context_node.web.worker import PipelineWorker
 from personal_context_node.auto_ingest import AutoDeviceIngestWatcher
@@ -154,6 +155,7 @@ def create_app(*, config: AppConfig) -> FastAPI:
     app.include_router(memory_router)
     app.include_router(clusters_router)
     app.include_router(devices_router)
+    app.include_router(upload_router)
     app.include_router(settings_router)
 
     @app.get("/")

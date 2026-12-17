@@ -4,6 +4,7 @@ import { api } from "../../api/client";
 import type { AutoIngestStatus, ImportSource } from "../../api/types";
 import { t } from "../../i18n";
 import { useAsyncAction } from "../../hooks/useAsyncAction";
+import { AudioUploadDropzone } from "../../components/AudioUploadDropzone";
 import { Icon } from "../../components/Icon";
 
 function DeviceCard({ source, onImport }: { source: ImportSource; onImport: (rootPath: string) => Promise<unknown> | void }) {
@@ -84,6 +85,12 @@ export function DevicePanel({
           <Icon name="refresh" />
         </button>
       </div>
+      <AudioUploadDropzone
+        compact
+        onUploaded={() => {
+          onRefresh();
+        }}
+      />
       {autoState ? (
         <div className={`device-auto-banner${autoState.enabled ? " is-on" : ""}`}>
           <div className="device-auto-head">

@@ -2,6 +2,24 @@
 
 All notable changes to **WenJun (闻君)** are documented in this file.
 
+## [0.2.0] - 2026-12-17
+
+### Added & Redesigned
+
+- **Zero-Hardware Multi-Format Web Audio Upload**:
+  - Added `POST /api/ingest/upload` and `GET /api/ingest/supported-formats` with 1 MiB chunked streaming, filename traversal sanitization, automatic `ffmpeg` 16 kHz mono normalization, and optional worker trigger.
+  - Expanded supported ingest formats to 11 audio/video extensions (`.wav`, `.wave`, `.m4a`, `.mp3`, `.ogg`, `.opus`, `.flac`, `.webm`, `.mp4`, `.mov`, `.aac`).
+  - Added global window drag-and-drop overlay, top-bar **上传音频** quick action, and embedded `AudioUploadDropzone` in the pipeline tab.
+- **Multi-Engine Local ASR (`faster-whisper` & `mlx-whisper`)**:
+  - Added `scripts/whisper_asr_wrapper.py` (single-shot and resident JSONL server modes, `language="auto"`, `--engine auto|faster-whisper|mlx-whisper`) wired into `ASRPort` (`faster_whisper`, `mlx_whisper`, `whisper`).
+  - Added optional extras `whisper` and `mlx-whisper` (MIT) and starter configuration `config/whisper.example.toml`.
+- **Universal `.ics` & CalDAV Calendar Priors**:
+  - Added zero-dependency RFC 5545 parser (`context_priors/ics.py`) behind `CalendarPriorPort` supporting local `.ics` files/directories, read-only CalDAV/iCal feeds, inline uploads, timezone offsets, `DURATION`, `ATTENDEE`/`ORGANIZER`, and `STATUS:CANCELLED` pruning.
+  - Added `wenjun priors sync-ics` CLI command, `POST /api/context/priors/ics/sync` endpoint, Web top-bar **导入日程** button, and dynamic `CALENDAR PRIOR (ICS)` badges.
+- **Executive UI/UX Redesign & Promo Showcase Assets**:
+  - Redesigned Dark (Obsidian Slate) and Light (Paper & Graphite) themes with unified tactile trigger responses (`hover` elevation, active press feedback, WCAG 3:1 focus rings, `aria-busy` sheen, and confirmation pulses).
+  - Added high-DPI interface gallery screenshots (`docs/assets/*.png`), interactive workflow GIF (`docs/assets/wenjun-demo.gif`), 1440×810 HD promo video (`docs/assets/wenjun-promo.mp4`), and standalone interactive showcase page (`docs/showcase.html`).
+
 ## [0.1.0] - 2026-12-15
 
 ### Initial Public Release (Source-Available · Noncommercial)

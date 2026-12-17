@@ -37,6 +37,7 @@ dependencies = [
     "fastapi>=0.115.0",
     "numpy>=2.0.0",
     "pydantic>=2.7.0",
+    "python-multipart>=0.0.12",
     "pyyaml>=6.0.3",
     "scikit-learn>=1.5.0",
     "scipy>=1.13.0",
@@ -60,6 +61,13 @@ funasr = [
     "modelscope>=1.14.0",
     "torch>=2.2.0",
     "torchaudio>=2.2.0",
+]
+# Optional multilingual Whisper backends (MIT licensed)
+whisper = [
+    "faster-whisper>=1.0.0",
+]
+mlx-whisper = [
+    "mlx-whisper>=0.4.0",
 ]
 # Optional fallback bundling a GPL-compiled ffmpeg binary. Prefer system `ffmpeg` instead.
 # See THIRD_PARTY_NOTICES.md before redistributing images or packages with this extra enabled.

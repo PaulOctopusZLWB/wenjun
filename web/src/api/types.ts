@@ -461,6 +461,29 @@ export interface Health {
   require_accepted_transcripts: boolean;
 }
 
+export interface UploadAudioResult {
+  status: string;
+  uploaded_files: string[];
+  imported_files: number;
+  duplicate_files: number;
+  rejected_files: Array<{ filename: string; reason: string }>;
+  worker_started: boolean;
+  worker_running: boolean;
+  batch_dir?: string;
+}
+
+export interface IcsSyncResult {
+  source: string;
+  sources_loaded: string[];
+  fetched: number;
+  upserted: number;
+  skipped_cancelled: number;
+  skipped_out_of_window: number;
+  errors: string[];
+  total_priors: number;
+  synced_at: string;
+}
+
 export interface ContextAudioFileIssue {
   audio_file_id: string;
   file_name: string;

@@ -317,17 +317,33 @@ export function MeetingInboxPanel({
   const syncPriors = async () => {
     setSyncingPriors(true);
     try {
+      const ics = await api.syncIcsCalendar({ days_back: 14 });
+      if (ics.sources_loaded.length > 0 || ics.fetched > 0) {
+        push(
+          "日历先验已同步",
+          `从 ${ics.sources_loaded.length} 个 ICS 日历源拉取 ${ics.fetched} 条日程 · 库内共 ${ics.total_priors} 条先验`,
+          "success"
+        );
+        void loadCoverage();
+        if (selectedRef.current) await loadDetail(selectedRef.current).catch(() => undefined);
+        return;
+      }
       const res = await api.syncDingTalkPriors(14);
       const minFetched = res.minutes?.fetched ?? 0;
       const detailText =
         minFetched > 0
           ? `拉取 ${res.fetched} 条日程 · ${minFetched} 条听记 · 库内共 ${res.total_priors} 条先验`
           : `拉取 ${res.fetched} 条日程 · 库内共 ${res.total_priors} 条先验`;
-      push("钉钉先验已同步", detailText, "success");
+      push("日程先验已同步", detailText, "success");
       void loadCoverage();
       if (selectedRef.current) await loadDetail(selectedRef.current).catch(() => undefined);
     } catch (err) {
-      push("钉钉先验同步失败", err instanceof Error ? err.message : String(err), "error");
+      const msg = err instanceof Error ? err.message : String(err);
+      push(
+        "未检测到可同步的外部日历源",
+        msg.includes("dws") ? "可点击顶栏「导入日程」直接上传 .ics 文件，或在配置中设置 ics_prior_paths" : msg,
+        "error"
+      );
     } finally {
       setSyncingPriors(false);
     }
@@ -403,13 +419,20 @@ export function MeetingInboxPanel({
               type="button"
               className="ghost ghost-sm"
               disabled={syncingPriors}
+              aria-busy={syncingPriors}
               onClick={() => void syncPriors()}
-              title="从本地钉钉 CLI 只读拉取近 14 天日程与 AI 听记作为标题、参会人与摘要先验"
+              title="从本地配置的 .ics / CalDAV 日历或可选 CLI 插件只读拉取近 14 天日程作为标题与参会人先验"
             >
-              {syncingPriors ? "同步中…" : "同步钉钉日程/听记"}
+              {syncingPriors ? "同步中…" : "同步日程先验"}
             </button>
             {items.some((item) => !item.finalized?.current && (!item.legacy_finalized || !!item.finalized)) ? (
-              <button type="button" className="primary" disabled={batchBusy} onClick={() => void finalizeReady()}>
+              <button
+                type="button"
+                className="primary"
+                disabled={batchBusy}
+                aria-busy={batchBusy}
+                onClick={() => void finalizeReady()}
+              >
                 {batchBusy ? "正在导出…" : "导出全部已就绪"}
               </button>
             ) : null}
@@ -848,11 +871,17 @@ function MeetingWorkspace({
           ))}
         </div>
 
-        {/* DingTalk Calendar Priors Card */}
+        {/* Calendar Priors Card (ICS / CalDAV / optional DingTalk) */}
         {detail.dingtalk_priors && detail.dingtalk_priors.length > 0 ? (
-          <div className="meeting-priors-card" aria-label="钉钉日程参考">
+          <div className="meeting-priors-card" aria-label="日程先验参考">
             <div className="meeting-priors-head">
-              <span className="meeting-priors-kicker num">DINGTALK PRIOR · 仅作参考，不证明实际出席</span>
+              <span className="meeting-priors-kicker num">
+                {detail.dingtalk_priors.every((p) => p.source === "ics_calendar")
+                  ? "CALENDAR PRIOR (ICS) · 仅作参考，不证明实际出席"
+                  : detail.dingtalk_priors.some((p) => p.source === "ics_calendar")
+                    ? "CALENDAR PRIOR · 仅作参考，不证明实际出席"
+                    : "DINGTALK PRIOR · 仅作参考，不证明实际出席"}
+              </span>
             </div>
             {detail.dingtalk_priors.map((prior: DingTalkPrior) => (
               <div key={prior.prior_id} className="meeting-prior-row">

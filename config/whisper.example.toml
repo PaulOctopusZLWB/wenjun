@@ -1,0 +1,49 @@
+# Multilingual Whisper Configuration Example for WenJun (闻君)
+#
+# Option A (Linux / NVIDIA CUDA / CPU):
+#   uv sync --extra whisper
+#   backend = "faster_whisper"
+#   model_id = "large-v3-turbo"   # or "medium", "small", "distil-large-v3"
+#   device = "cuda"               # or "cpu" / "auto"
+#
+# Option B (macOS Apple Silicon M1/M2/M3/M4):
+#   uv sync --extra mlx-whisper
+#   backend = "mlx_whisper"
+#   model_id = "mlx-community/whisper-large-v3-turbo"
+#   device = "auto"
+
+[paths]
+data_dir = "data"
+obsidian_vault = "~/Documents/WenJun/PersonalContext"
+nas_archive_root = "~/Documents/WenJun/Archive"
+
+[vad]
+backend = "energy"
+threshold = 0.03
+min_speech_ms = 300
+merge_gap_ms = 800
+max_chunk_ms = 120000
+chunk_overlap_ms = 1000
+
+[asr]
+backend = "faster_whisper"       # faster_whisper | mlx_whisper | whisper (auto)
+language = "auto"                # "auto" for multilingual, or "en", "zh", "ja", etc.
+model_name = "faster-whisper"
+model_id = "large-v3-turbo"
+model_version = "faster-whisper-large-v3-turbo"
+device = "auto"
+precision = "auto"
+mode = "chunk"
+
+[llm]
+backend = "rule_based"
+
+[priors]
+# Universal calendar priors via local .ics files or HTTPS iCalendar/CalDAV feeds
+# (Google Calendar secret iCal link, Apple iCloud, Outlook, Nextcloud, Feishu export).
+ics_paths = []
+ics_urls = []
+dingtalk_enabled = false
+
+[obsidian]
+edit_grace_seconds = 120

@@ -26,6 +26,7 @@ from personal_context_node.context_engine import (
 )
 from personal_context_node.context_priors.dingtalk import sync_dingtalk_calendar_priors
 from personal_context_node.context_priors.dingtalk_minutes import sync_dingtalk_minutes_priors
+from personal_context_node.context_priors.ics import sync_ics_calendar_priors
 from personal_context_node.evidence_ledger import compact_evidence_revisions
 from personal_context_node.knowledge_inventory import sync_source_changes
 from personal_context_node.meeting_workbench import meeting_detail
@@ -52,6 +53,14 @@ class DingTalkSyncRequest(BaseModel):
 
 class DingTalkMinutesSyncRequest(BaseModel):
     limit: int = Field(default=30, ge=1, le=100)
+
+
+class IcsCalendarSyncRequest(BaseModel):
+    ics_paths: list[str] | None = None
+    ics_urls: list[str] | None = None
+    inline_ics_text: str | None = None
+    days_back: int = Field(default=30, ge=-1, le=365)
+    days_ahead: int = Field(default=14, ge=-1, le=365)
 
 
 class ResolveAnonymousVoiceRequest(BaseModel):
@@ -321,6 +330,23 @@ def dingtalk_minutes_sync_route(
         return sync_dingtalk_minutes_priors(config=request.app.state.config, limit=req.limit)
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@router.post("/priors/ics/sync")
+def ics_calendar_sync_route(
+    request: Request, payload: IcsCalendarSyncRequest | None = None
+) -> dict[str, object]:
+    """Sync read-only calendar priors from local .ics files, CalDAV/iCal URLs, or inline ICS content."""
+    req = payload or IcsCalendarSyncRequest()
+    paths = [Path(p) for p in req.ics_paths] if req.ics_paths is not None else None
+    return sync_ics_calendar_priors(
+        config=request.app.state.config,
+        ics_paths=paths,
+        ics_urls=req.ics_urls,
+        inline_ics_text=req.inline_ics_text,
+        days_back=req.days_back,
+        days_ahead=req.days_ahead,
+    )
 
 
 @router.post("/anonymous-voices/{entity_id}/resolve")

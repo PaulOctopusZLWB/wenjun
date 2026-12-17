@@ -72,6 +72,10 @@ runner = "external_agent"  # external_agent | llm_api | codex_cli
 # api_key_env = "PCN_KNOWLEDGE_API_KEY"
 
 [priors]
+# Universal read-only calendar priors via local .ics files or HTTPS iCalendar/CalDAV URLs
+# (Google Calendar secret iCal link, Apple iCloud, Outlook, Nextcloud, Feishu export).
+ics_paths = []
+ics_urls = []
 # Optional DingTalk calendar prior integration (requires external `dws` CLI). Disabled by default.
 dingtalk_enabled = false
 

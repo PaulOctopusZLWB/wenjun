@@ -2460,3 +2460,31 @@ def demo_command(
             indent=2,
         )
     )
+
+
+priors_app = typer.Typer(help="Read-only external calendar prior synchronization (ICS/CalDAV).")
+app.add_typer(priors_app, name="priors")
+
+
+@priors_app.command(name="sync-ics")
+def priors_sync_ics_command(
+    ics_path: list[Path] | None = typer.Option(None, "--ics-path", help="Local .ics file or directory (repeatable)."),
+    ics_url: list[str] | None = typer.Option(None, "--ics-url", help="HTTPS iCalendar/CalDAV feed URL (repeatable)."),
+    days_back: int = typer.Option(30, "--days-back", help="Lookback window in days (-1 disables filtering)."),
+    days_ahead: int = typer.Option(14, "--days-ahead", help="Lookahead window in days (-1 disables filtering)."),
+    config_path: Path | None = typer.Option(None, "--config"),
+    data_dir: Path | None = typer.Option(None),
+    obsidian_vault: Path | None = typer.Option(None),
+) -> None:
+    """Sync read-only calendar priors from local .ics exports or remote iCalendar/CalDAV feeds."""
+    from personal_context_node.context_priors.ics import sync_ics_calendar_priors
+
+    config = _load_config(config_path=config_path, data_dir=data_dir, obsidian_vault=obsidian_vault)
+    res = sync_ics_calendar_priors(
+        config=config,
+        ics_paths=ics_path,
+        ics_urls=ics_url,
+        days_back=days_back,
+        days_ahead=days_ahead,
+    )
+    typer.echo(json.dumps(res, ensure_ascii=False, indent=2))

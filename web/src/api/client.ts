@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-import type { AutoAttributeResult, CalibrationQueue, ContextCoverageOverview, ContextRoute, SessionTriage, McpConfigInfo, MemoryCandidates, MemoryConfirmReceipt, ClusterSuggestion, DailyLlmResult, DayStatusRow, EmbeddingStatus, EmotionDistribution, EmotionLabels, EmotionStatus, EnrollResult, FinalizeResult, Health, HomeOverview, IdentifySessionResult, IdentityReview, InboxSession, MeetingContextPack, MeetingGroup, MeetingSummary, MeetingDetail, MeetingPart, MeetingFinalizeResult, MeetingExportHistory, MeetingScopeOptions, AvailableMeetingRecording, LabelSegment, NeighborCorrectionPreview, ObsidianGlossary, ObsidianMeetingContext, ObsidianProposal, ParticipantCascade, ParticipantStatus, Person, PersonRow, PipelineMetrics, ProjectionRequest, ProjectionResult, ProjectionScopeStatus, ReclusterResult, ResolveAnonymousVoiceResult, ResolveShortResult, ReviewQueueItem, ReviewStatus, SearchResult, SegmentLocation, SegmentSuggestionResponse, SessionDynamics, Settings, SpeakerCluster, Suggestion, TaskRow, TranscriptSession, ViewpointContent, ViewpointPrompt, ViewpointState } from "./types";
+import type { AutoAttributeResult, CalibrationQueue, ContextCoverageOverview, ContextRoute, SessionTriage, McpConfigInfo, MemoryCandidates, MemoryConfirmReceipt, ClusterSuggestion, DailyLlmResult, DayStatusRow, EmbeddingStatus, EmotionDistribution, EmotionLabels, EmotionStatus, EnrollResult, FinalizeResult, Health, HomeOverview, IcsSyncResult, IdentifySessionResult, IdentityReview, InboxSession, MeetingContextPack, MeetingGroup, MeetingSummary, MeetingDetail, MeetingPart, MeetingFinalizeResult, MeetingExportHistory, MeetingScopeOptions, AvailableMeetingRecording, LabelSegment, NeighborCorrectionPreview, ObsidianGlossary, ObsidianMeetingContext, ObsidianProposal, ParticipantCascade, ParticipantStatus, Person, PersonRow, PipelineMetrics, ProjectionRequest, ProjectionResult, ProjectionScopeStatus, ReclusterResult, ResolveAnonymousVoiceResult, ResolveShortResult, ReviewQueueItem, ReviewStatus, SearchResult, SegmentLocation, SegmentSuggestionResponse, SessionDynamics, Settings, SpeakerCluster, Suggestion, TaskRow, TranscriptSession, UploadAudioResult, ViewpointContent, ViewpointPrompt, ViewpointState } from "./types";
 
 /** Build a `?a=1&b=2` query string, dropping null/undefined values. */
 function query(params: Record<string, string | number | null | undefined>): string {
@@ -32,6 +32,29 @@ export const api = {
   // pipeline control
   importDir: (source_dir: string) =>
     request<{ imported_files: number; queued: boolean }>("/api/pipeline/import", { method: "POST", body: JSON.stringify({ source_dir }) }),
+  uploadAudioFiles: async (files: File[], autoRun = true): Promise<UploadAudioResult> => {
+    const form = new FormData();
+    for (const file of files) {
+      form.append("files", file);
+    }
+    form.append("auto_run", autoRun ? "true" : "false");
+    const response = await fetch("/api/ingest/upload", { method: "POST", body: form });
+    if (!response.ok) {
+      let detail = "";
+      try {
+        const body = (await response.clone().json()) as { detail?: unknown };
+        const d = body?.detail;
+        if (typeof d === "string") detail = d;
+        else if (d && typeof d === "object" && "message" in d) detail = String((d as { message?: unknown }).message ?? "");
+      } catch {
+        /* ignore non-JSON body */
+      }
+      throw new Error(detail || `上传失败 (${response.status})`);
+    }
+    return (await response.json()) as UploadAudioResult;
+  },
+  syncIcsCalendar: (payload?: { ics_paths?: string[]; ics_urls?: string[]; inline_ics_text?: string; days_back?: number; days_ahead?: number }) =>
+    request<IcsSyncResult>("/api/context/priors/ics/sync", { method: "POST", body: JSON.stringify(payload ?? {}) }),
   run: () => request<{ worker_running: boolean }>("/api/pipeline/run", { method: "POST" }),
   stop: () => request<{ stop_requested: boolean }>("/api/pipeline/stop", { method: "POST" }),
   retry: (taskId: string) => request<{ task_id: string; status: string }>(`/api/pipeline/tasks/${taskId}/retry`, { method: "POST" }),
