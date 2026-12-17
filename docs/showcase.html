@@ -5,6 +5,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href="assets/wenjun-icon.svg" />
     <title>闻君 · WenJun — 本地优先个人音频上下文与声纹记忆工作台</title>
     <style>
       :root {
@@ -95,17 +96,17 @@
       }
 
       .seal {
-        width: 32px;
-        height: 32px;
-        border-radius: 4px;
-        background: var(--seal);
-        color: #faf8f3;
+        width: 34px;
+        height: 34px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-family: var(--serif);
-        font-weight: 700;
-        font-size: 18px;
+        flex: none;
+      }
+      .seal img {
+        width: 34px;
+        height: 34px;
+        display: block;
       }
 
       .brand-name {
@@ -604,7 +605,7 @@
     <div class="page">
       <header class="topbar">
         <a class="brand" href="#top">
-          <span class="seal" aria-hidden="true">闻</span>
+          <span class="seal" aria-hidden="true"><img src="assets/wenjun-icon.svg" alt="" /></span>
           <span class="brand-name">
             <strong>闻君</strong>
             <span>WENJUN · LOCAL ARCHIVE</span>

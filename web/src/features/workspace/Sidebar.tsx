@@ -49,7 +49,19 @@ export function Sidebar({
   return (
     <aside className="sidebar">
       <div className="sidebar-logo">
-        <span className="sidebar-logo-mark" aria-hidden>闻</span>
+        <span className="sidebar-logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="28" height="28" fill="none">
+            <rect x="2" y="2" width="60" height="60" rx="14" fill="currentColor" />
+            <rect x="3" y="3" width="58" height="58" rx="13" stroke="#FAF8F3" strokeOpacity="0.16" strokeWidth="1" />
+            <rect x="13.8" y="14.2" width="8.6" height="3.9" rx="1.2" transform="rotate(42 18.1 16.15)" fill="#FAF8F3" />
+            <rect x="15.0" y="22.8" width="3.9" height="27.4" rx="1.1" fill="#FAF8F3" />
+            <path d="M25.6 15.2H47.9C48.5 15.2 49.0 15.7 49.0 16.3V41.4C49.0 42.0 48.5 42.5 47.9 42.5H46.2C45.6 42.5 45.1 42.0 45.1 41.4V19.1H25.6C25.0 19.1 24.5 18.6 24.5 18.0V16.3C24.5 15.7 25.0 15.2 25.6 15.2Z" fill="#FAF8F3" />
+            <rect x="25.0" y="31.2" width="3.5" height="12.8" rx="1.75" fill="#FAF8F3" fillOpacity="0.92" />
+            <rect x="31.3" y="24.6" width="3.7" height="23.4" rx="1.85" fill="#FAF8F3" />
+            <rect x="37.8" y="29.0" width="3.5" height="16.4" rx="1.75" fill="#FAF8F3" fillOpacity="0.92" />
+            <rect x="44.4" y="45.0" width="5.2" height="5.2" rx="1.2" fill="#D44C38" />
+          </svg>
+        </span>
         <span className="sidebar-logo-title">
           <span className="sidebar-logo-name">闻君</span>
           <span className="sidebar-logo-sub num">WENJUN</span>

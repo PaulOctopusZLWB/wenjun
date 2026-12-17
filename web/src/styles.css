@@ -27,14 +27,14 @@
 }
 .sidebar-logo { display: flex; align-items: center; gap: 10px; padding: var(--s2) 6px var(--s5); }
 .sidebar-logo-mark {
-  width: 28px; height: 28px; border-radius: 4px;
+  width: 28px; height: 28px; border-radius: 6px;
   display: inline-flex; align-items: center; justify-content: center;
-  background: var(--seal);
-  color: #faf8f3;
-  font-family: var(--serif); font-size: 16px; font-weight: 700;
+  background: transparent;
+  color: var(--accent);
   box-shadow: none;
   flex: none;
 }
+.sidebar-logo-mark svg { display: block; width: 28px; height: 28px; }
 .sidebar-logo-title { display: flex; flex-direction: column; line-height: 1.1; }
 .sidebar-logo-name { font-family: var(--serif); font-size: 17px; font-weight: 600; letter-spacing: .08em; color: var(--text); }
 .sidebar-logo-sub { font-size: 9.5px; letter-spacing: .16em; color: var(--text-dim); margin-top: 2px; }

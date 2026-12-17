@@ -1,5 +1,5 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 #!/usr/bin/env swift
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 import AppKit
 import Foundation
 
@@ -11,8 +11,11 @@ guard CommandLine.arguments.count >= 2 else {
 let iconsetURL = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
 try FileManager.default.createDirectory(at: iconsetURL, withIntermediateDirectories: true)
 
+/// Draw the canonical WenJun (闻君) "松烟闻印" icon on a 64x64 design grid:
+/// Matte Deep Celadon squircle + Warm Ivory architectural 门 (Gate) + 3 acoustic voiceprint bars + Seal Vermilion chop.
 func drawIcon(pixelSize: Int) -> Data {
     let size = CGFloat(pixelSize)
+    let scale = size / 64.0
     guard let rep = NSBitmapImageRep(
         bitmapDataPlanes: nil,
         pixelsWide: pixelSize,
@@ -38,101 +41,82 @@ func drawIcon(pixelSize: Int) -> Data {
     ctx.setAllowsAntialiasing(true)
     ctx.setShouldAntialias(true)
 
-    let inset = size * 0.08
-    let rect = CGRect(x: inset, y: inset, width: size - inset * 2, height: size - inset * 2)
-    let cornerRadius = rect.width * 0.225
-    let rounded = CGPath(roundedRect: rect, cornerWidth: cornerRadius, cornerHeight: cornerRadius, transform: nil)
+    // Convert top-down 64x64 SVG coordinates into bottom-up CoreGraphics coordinates.
+    func svgRect(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat) -> CGRect {
+        CGRect(x: x * scale, y: (64.0 - (y + h)) * scale, width: w * scale, height: h * scale)
+    }
 
-    // Deep obsidian squircle backdrop
+    func fillRoundedRect(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat, _ rx: CGFloat, color: CGColor) {
+        let r = svgRect(x, y, w, h)
+        let rad = rx * scale
+        let path = CGPath(roundedRect: r, cornerWidth: rad, cornerHeight: rad, transform: nil)
+        ctx.setFillColor(color)
+        ctx.addPath(path)
+        ctx.fillPath()
+    }
+
+    let colorSpace = CGColorSpaceCreateDeviceRGB()
+    let ivory = CGColor(red: 250.0 / 255.0, green: 248.0 / 255.0, blue: 243.0 / 255.0, alpha: 1.0)
+    let ivorySoft = CGColor(red: 250.0 / 255.0, green: 248.0 / 255.0, blue: 243.0 / 255.0, alpha: 0.92)
+    let vermilion = CGColor(red: 212.0 / 255.0, green: 76.0 / 255.0, blue: 56.0 / 255.0, alpha: 1.0)
+
+    // Matte Deep Celadon squircle backdrop
+    let tileRect = svgRect(2.0, 2.0, 60.0, 60.0)
+    let tileRadius = 14.0 * scale
+    let rounded = CGPath(roundedRect: tileRect, cornerWidth: tileRadius, cornerHeight: tileRadius, transform: nil)
+
     ctx.saveGState()
     ctx.addPath(rounded)
     ctx.clip()
     let bgColors = [
-        CGColor(red: 0.09, green: 0.12, blue: 0.18, alpha: 1.0),
-        CGColor(red: 0.04, green: 0.05, blue: 0.09, alpha: 1.0),
+        CGColor(red: 53.0 / 255.0, green: 105.0 / 255.0, blue: 89.0 / 255.0, alpha: 1.0),
+        CGColor(red: 35.0 / 255.0, green: 72.0 / 255.0, blue: 60.0 / 255.0, alpha: 1.0),
     ] as CFArray
-    let colorSpace = CGColorSpaceCreateDeviceRGB()
     if let grad = CGGradient(colorsSpace: colorSpace, colors: bgColors, locations: [0.0, 1.0]) {
         ctx.drawLinearGradient(
             grad,
-            start: CGPoint(x: size * 0.5, y: size),
-            end: CGPoint(x: size * 0.5, y: 0),
-            options: []
-        )
-    }
-
-    // Soft radial ambient glow behind the ring
-    let center = CGPoint(x: size * 0.5, y: size * 0.5)
-    let glowColors = [
-        CGColor(red: 0.16, green: 0.74, blue: 0.96, alpha: 0.28),
-        CGColor(red: 0.42, green: 0.34, blue: 0.96, alpha: 0.10),
-        CGColor(red: 0.0, green: 0.0, blue: 0.0, alpha: 0.0),
-    ] as CFArray
-    if let radial = CGGradient(colorsSpace: colorSpace, colors: glowColors, locations: [0.0, 0.55, 1.0]) {
-        ctx.drawRadialGradient(
-            radial,
-            startCenter: center,
-            startRadius: size * 0.04,
-            endCenter: center,
-            endRadius: size * 0.46,
-            options: []
+            start: CGPoint(x: 10.0 * scale, y: 60.0 * scale),
+            end: CGPoint(x: 54.0 * scale, y: 4.0 * scale),
+            options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
         )
     }
     ctx.restoreGState()
 
-    // Crisp hairline border
-    ctx.addPath(rounded)
-    ctx.setStrokeColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.16))
-    ctx.setLineWidth(max(1.0, size * 0.012))
+    // Subtle ivory hairline inner frame
+    let innerRect = svgRect(3.0, 3.0, 58.0, 58.0)
+    let innerPath = CGPath(roundedRect: innerRect, cornerWidth: 13.0 * scale, cornerHeight: 13.0 * scale, transform: nil)
+    ctx.addPath(innerPath)
+    ctx.setStrokeColor(CGColor(red: 250.0 / 255.0, green: 248.0 / 255.0, blue: 243.0 / 255.0, alpha: 0.14))
+    ctx.setLineWidth(max(1.0, 1.0 * scale))
     ctx.strokePath()
 
-    // 28 segmented glowing LED ticks (matching the HUD dial)
-    let segments = 28
-    let litSegments = 22
-    let ringRadius = size * 0.295
-    let tickLength = size * 0.072
-    let tickWidth = max(1.2, size * 0.022)
-    ctx.setLineCap(.round)
-    ctx.setLineWidth(tickWidth)
+    // Architectural 门 (Gate): slanted top-left dot
+    ctx.saveGState()
+    let dotCx = 18.1 * scale
+    let dotCy = (64.0 - 16.15) * scale
+    ctx.translateBy(x: dotCx, y: dotCy)
+    ctx.rotate(by: -42.0 * .pi / 180.0)
+    let dotLocal = CGRect(x: -4.3 * scale, y: -1.95 * scale, width: 8.6 * scale, height: 3.9 * scale)
+    let dotPath = CGPath(roundedRect: dotLocal, cornerWidth: 1.2 * scale, cornerHeight: 1.2 * scale, transform: nil)
+    ctx.setFillColor(ivory)
+    ctx.addPath(dotPath)
+    ctx.fillPath()
+    ctx.restoreGState()
 
-    for i in 0..<segments {
-        let frac = CGFloat(i) / CGFloat(segments)
-        let angle = (.pi / 2.0) - frac * 2.0 * .pi
-        let innerR = ringRadius - tickLength * 0.5
-        let outerR = ringRadius + tickLength * 0.5
-        let p1 = CGPoint(x: center.x + cos(angle) * innerR, y: center.y + sin(angle) * innerR)
-        let p2 = CGPoint(x: center.x + cos(angle) * outerR, y: center.y + sin(angle) * outerR)
+    // Left pillar
+    fillRoundedRect(15.0, 22.8, 3.9, 27.4, 1.1, color: ivory)
 
-        if i < litSegments {
-            let t = CGFloat(i) / CGFloat(max(1, litSegments - 1))
-            let r = 0.14 + (0.58 - 0.14) * t
-            let g = 0.84 + (0.42 - 0.84) * t
-            let b = 0.94 + (0.98 - 0.94) * t
-            ctx.setStrokeColor(CGColor(red: r, green: g, blue: b, alpha: 0.96))
-        } else {
-            ctx.setStrokeColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.16))
-        }
-        ctx.beginPath()
-        ctx.move(to: p1)
-        ctx.addLine(to: p2)
-        ctx.strokePath()
-    }
+    // Top lintel + right pillar (┐)
+    fillRoundedRect(24.5, 15.2, 24.5, 3.9, 1.1, color: ivory)
+    fillRoundedRect(45.1, 15.2, 3.9, 27.3, 1.1, color: ivory)
 
-    // Center minimalist 5-bar audio waveform glyph
-    let barHeights: [CGFloat] = [0.10, 0.20, 0.28, 0.18, 0.11]
-    let barWidth = max(1.4, size * 0.036)
-    let barSpacing = size * 0.064
-    let startX = center.x - CGFloat(barHeights.count - 1) * barSpacing * 0.5
-    ctx.setFillColor(CGColor(red: 0.96, green: 0.98, blue: 1.0, alpha: 0.96))
-    for (idx, hFrac) in barHeights.enumerated() {
-        let h = size * hFrac
-        let x = startX + CGFloat(idx) * barSpacing - barWidth * 0.5
-        let y = center.y - h * 0.5
-        let barRect = CGRect(x: x, y: y, width: barWidth, height: h)
-        let barPath = CGPath(roundedRect: barRect, cornerWidth: barWidth * 0.5, cornerHeight: barWidth * 0.5, transform: nil)
-        ctx.addPath(barPath)
-        ctx.fillPath()
-    }
+    // Inner Acoustic Voiceprint (3 rhythmic voice bars = 闻)
+    fillRoundedRect(25.0, 31.2, 3.5, 12.8, 1.75, color: ivorySoft)
+    fillRoundedRect(31.3, 24.6, 3.7, 23.4, 1.85, color: ivory)
+    fillRoundedRect(37.8, 29.0, 3.5, 16.4, 1.75, color: ivorySoft)
+
+    // Signature Seal Vermilion square chop anchoring the right pillar baseline
+    fillRoundedRect(44.4, 45.0, 5.2, 5.2, 1.2, color: vermilion)
 
     NSGraphicsContext.restoreGraphicsState()
     guard let png = rep.representation(using: .png, properties: [:]) else {

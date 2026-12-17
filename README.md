@@ -1,4 +1,4 @@
-# 闻君 · WenJun
+# <img src="docs/assets/wenjun-icon.svg" width="44" height="44" align="absmiddle" alt="WenJun Icon" /> 闻君 · WenJun
 
 > **「此时相望不相闻，愿逐月华流照君。」** — 张若虚《春江花月夜》
 >

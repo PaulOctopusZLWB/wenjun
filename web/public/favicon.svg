@@ -1,31 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
   <defs>
-    <linearGradient id="surface" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#151a24" />
-      <stop offset="1" stop-color="#08090d" />
+    <linearGradient id="wj-celadon" x1="10" y1="4" x2="54" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#356959" />
+      <stop offset="100%" stop-color="#23483C" />
     </linearGradient>
-    <linearGradient id="signal" x1="18" y1="16" x2="47" y2="49" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#22d3ee" />
-      <stop offset="1" stop-color="#8b7ae8" />
-    </linearGradient>
-    <radialGradient id="core" cx="0" cy="0" r="1" gradientTransform="translate(29 28) rotate(45) scale(15)" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#e8fbff" />
-      <stop offset="0.42" stop-color="#67e8f9" />
-      <stop offset="1" stop-color="#8b7ae8" />
-    </radialGradient>
   </defs>
 
-  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#surface)" />
-  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="14.25" fill="none" stroke="#263244" stroke-width="1.5" />
+  <!-- Matte Deep Celadon squircle tile -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#wj-celadon)" />
+  <rect x="3" y="3" width="58" height="58" rx="13" stroke="#FAF8F3" stroke-opacity="0.14" stroke-width="1" />
 
-  <path d="M19 20.5C24 15.5 33.5 13.7 41.5 17.7C49.5 21.7 52.5 31.1 49.4 39.5C46.3 47.9 37.7 52.7 29.1 50.7C20.5 48.7 14.5 41.2 14.7 32.5" fill="none" stroke="url(#signal)" stroke-width="2.25" stroke-linecap="round" stroke-dasharray="1 4.2" />
-  <path d="M18.4 20.8L27 28.1M45.8 20.4L37.1 28M45.9 44.9L37.8 36.5" stroke="#67e8f9" stroke-opacity=".62" stroke-width="1.7" stroke-linecap="round" />
+  <!-- Architectural 门 (Gate): slanted top-left dot + left pillar + top-right lintel & right pillar -->
+  <rect x="13.8" y="14.2" width="8.6" height="3.9" rx="1.2" transform="rotate(42 18.1 16.15)" fill="#FAF8F3" />
+  <rect x="15.0" y="22.8" width="3.9" height="27.4" rx="1.1" fill="#FAF8F3" />
+  <path d="M25.6 15.2H47.9C48.5 15.2 49.0 15.7 49.0 16.3V41.4C49.0 42.0 48.5 42.5 47.9 42.5H46.2C45.6 42.5 45.1 42.0 45.1 41.4V19.1H25.6C25.0 19.1 24.5 18.6 24.5 18.0V16.3C24.5 15.7 25.0 15.2 25.6 15.2Z" fill="#FAF8F3" />
 
-  <circle cx="18.2" cy="20.5" r="3.8" fill="#101722" stroke="#67e8f9" stroke-width="2" />
-  <circle cx="46.1" cy="20.1" r="3.2" fill="#101722" stroke="#8b7ae8" stroke-width="2" />
-  <circle cx="46.3" cy="45.2" r="3.8" fill="#101722" stroke="#67e8f9" stroke-width="2" />
+  <!-- Inner Acoustic Voiceprint (3 rhythmic voice bars inside the gate = 闻) -->
+  <rect x="25.0" y="31.2" width="3.5" height="12.8" rx="1.75" fill="#FAF8F3" fill-opacity="0.92" />
+  <rect x="31.3" y="24.6" width="3.7" height="23.4" rx="1.85" fill="#FAF8F3" />
+  <rect x="37.8" y="29.0" width="3.5" height="16.4" rx="1.75" fill="#FAF8F3" fill-opacity="0.92" />
 
-  <circle cx="32" cy="32" r="10.5" fill="#111827" stroke="url(#signal)" stroke-width="2" />
-  <circle cx="32" cy="32" r="5.8" fill="url(#core)" />
-  <circle cx="29.9" cy="29.8" r="1.6" fill="#fff" fill-opacity=".86" />
+  <!-- Signature Seal Vermilion chop anchoring the right pillar baseline -->
+  <rect x="44.4" y="45.0" width="5.2" height="5.2" rx="1.2" fill="#D44C38" />
 </svg>
