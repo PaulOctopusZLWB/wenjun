@@ -1550,7 +1550,7 @@ export function App() {
           onToggleTheme={() => {
             const next = themeController.theme === "dark" ? "light" : "dark";
             themeController.toggle();
-            push(next === "light" ? "已切换至亮色商务主题" : "已切换至暗色专注主题", undefined, "success");
+            push(next === "light" ? "已切换至纸墨编辑主题" : "已切换至徽墨暗色主题", undefined, "success");
           }}
         />
         {renderTab()}

@@ -24,7 +24,10 @@
 }
 
 .batch-heading h1 {
-  font-size: var(--fs-page-title);
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   margin: var(--s2) 0 var(--s2);
   color: var(--text);
 }
@@ -39,7 +42,7 @@
 .batch-eyebrow {
   font-size: 10px;
   letter-spacing: .12em;
-  color: var(--accent);
+  color: var(--text-dim);
 }
 
 .batch-heading button {
@@ -527,13 +530,14 @@
   flex-shrink: 0;
 }
 
-/* ---- Context Studio v3: Obsidian Human Approval Gate & Diff Viewer ---- */
+/* ---- Context Studio v3: Obsidian Human Approval Gate & Diff Viewer (Paper & Ink Editorial) ---- */
 .obsidian-gate {
   padding: var(--s5);
   display: grid;
   gap: var(--s4);
-  border: 1px solid color-mix(in srgb, #8b5cf6 30%, var(--border));
-  background: linear-gradient(180deg, color-mix(in srgb, #8b5cf6 4%, var(--elev)), var(--elev));
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
 }
 
 .obsidian-gate-head {
@@ -547,7 +551,8 @@
   display: block;
   font-size: 10px;
   letter-spacing: .1em;
-  color: color-mix(in srgb, #8b5cf6 80%, var(--text));
+  color: var(--accent);
+  font-weight: var(--fw-semibold);
   margin-bottom: var(--s1);
 }
 
@@ -555,7 +560,9 @@
   display: flex;
   align-items: center;
   gap: var(--s2);
-  font-size: var(--fs-lg);
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 600;
   margin: 0 0 var(--s1);
 }
 

@@ -1,20 +1,19 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-/* Perceptually distinct 12-color mid-bright palette so multi-speaker meetings
-   (up to 12+ participants) do not collide into identical hues on the 2D Voiceprint Map.
-   Chip text stays --chip-fg dark ink, so every fill remains legible in both Light & Dark themes. */
+/* Refined mineral-pigment 12-color palette so multi-speaker meetings read
+   cleanly on both Warm Ivory Paper (Light) and Matte Ink-Stone (Dark) without neon glare. */
 const PALETTE = [
-  "#5fb8d4", // sky cyan
-  "#d4a75f", // warm amber
-  "#b48ce0", // soft violet
-  "#e08b7a", // coral terracotta
-  "#6fc2b0", // teal mint
-  "#e2b857", // golden ochre
-  "#7b9be6", // periwinkle blue
-  "#d98ab8", // rose pink
-  "#9bc46c", // sage olive
-  "#e09c69", // apricot orange
-  "#8b7ae8", // iris purple
-  "#6aaed6", // steel blue
+  "#3b7a6c", // 松烟青 celadon teal
+  "#b85c3a", // 朱磦 warm cinnabar ochre
+  "#476d8c", // 石青 mineral slate blue
+  "#b68635", // 藤黄 muted ochre gold
+  "#7b628f", // 紫棠 muted plum slate
+  "#5a7d4c", // 竹青 bamboo sage
+  "#a65364", // 胭脂 muted rose
+  "#3d7a82", // 黛青 deep river teal
+  "#9a6c40", // 檀褐 warm bronze
+  "#556b8f", // 花青 indigo stone
+  "#8f5e52", // 绛红 terracotta ink
+  "#667d62", // 苍绿 moss slate
 ];
 
 export const SELF_SPEAKER_COLOR = "#7fd1a8"; // 我 (--spk-self)

@@ -497,9 +497,11 @@ export function VoiceprintMap({
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
-    // subtle grid for depth
+    const isDark = document.documentElement.dataset.theme === "dark";
+
+    // subtle cartographic grid (warm sepia ink on paper / warm graphite on ink-stone)
     ctx.save();
-    ctx.strokeStyle = "rgba(80, 120, 160, 0.06)";
+    ctx.strokeStyle = isDark ? "rgba(237, 232, 223, 0.05)" : "rgba(31, 29, 26, 0.055)";
     ctx.lineWidth = 1;
     const step = 48;
     for (let gx = (view.tx % step + step) % step; gx < w; gx += step) {
@@ -546,7 +548,7 @@ export function VoiceprintMap({
       }
       if (isSel) {
         ctx.globalAlpha = 1;
-        ctx.strokeStyle = "rgba(230, 237, 246, 0.95)";
+        ctx.strokeStyle = isDark ? "rgba(237, 232, 223, 0.92)" : "rgba(31, 29, 26, 0.82)";
         ctx.lineWidth = 1.6;
         ctx.beginPath();
         ctx.arc(px, py, r + 3, 0, Math.PI * 2);
@@ -567,8 +569,8 @@ export function VoiceprintMap({
       ctx.arc(px, py, r + 4, 0, Math.PI * 2);
       ctx.stroke();
     };
-    ring(playingIdRef.current, "rgba(45, 212, 238, 0.9)", 2.2);
-    ring(hoverRef.current?.point.segment_id ?? null, "rgba(230, 237, 246, 0.85)", 1.6);
+    ring(playingIdRef.current, isDark ? "rgba(212, 83, 66, 0.95)" : "rgba(184, 59, 42, 0.92)", 2.2);
+    ring(hoverRef.current?.point.segment_id ?? null, isDark ? "rgba(237, 232, 223, 0.85)" : "rgba(31, 29, 26, 0.72)", 1.6);
 
     // live rubber-band selection rectangle.
     const rb = rectRef.current;
@@ -578,8 +580,8 @@ export function VoiceprintMap({
       const rw = Math.abs(rb.x1 - rb.x0);
       const rh = Math.abs(rb.y1 - rb.y0);
       ctx.save();
-      ctx.fillStyle = "rgba(45, 212, 238, 0.10)";
-      ctx.strokeStyle = "rgba(45, 212, 238, 0.85)";
+      ctx.fillStyle = isDark ? "rgba(76, 140, 118, 0.14)" : "rgba(46, 90, 76, 0.10)";
+      ctx.strokeStyle = isDark ? "rgba(110, 176, 153, 0.88)" : "rgba(46, 90, 76, 0.85)";
       ctx.lineWidth = 1.2;
       ctx.fillRect(x, y, rw, rh);
       ctx.strokeRect(x, y, rw, rh);

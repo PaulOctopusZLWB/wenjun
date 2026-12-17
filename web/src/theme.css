@@ -1,57 +1,56 @@
 /* ============================================================
-   WenJun (闻君) — Executive Precision Design System
-   高效商务 · 简洁快速 · 全操作明确触发响应
-   Royal Indigo / Executive Cobalt + Acoustic Emerald + Architectural Slate
+   WenJun (闻君) — Paper & Ink Editorial Dossier Design System
+   纸墨档案编辑风 · 宣纸暖白 + 徽墨字排 + 朱砂方印 + 松烟青绿
+   Zero AI-SaaS neon glow: calm, authoritative, fast trigger feedback.
    ------------------------------------------------------------
    TOKEN ARCHITECTURE
      · SHARED block (geometry / type / spacing / radius) lives ONCE on :root
        and inherits into both themes — identical proportions light & dark.
-     · COLOR blocks differ only in hex: :root(/[data-theme=light]) = Executive Paper,
-       :root[data-theme="dark"] = Obsidian Slate (zero neon clutter).
+     · COLOR blocks: :root(/[data-theme=light]) = Warm Ivory Paper & Ink,
+       :root[data-theme="dark"] = Matte Ink-Stone Charcoal (zero blue/purple cast).
      · Back-compat aliases (--panel, --panel-2, --ok, --err, --shadow, --s1..s7,
        --r1..r3) keep every existing styles.css reference resolving, zero churn.
    ============================================================ */
 
 /* ---- SHARED: palette-independent geometry / type / spacing ---- */
 :root {
-  /* fonts — crisp executive CJK + Latin pairing */
+  /* fonts — editorial Song/Ming serif display + crisp neutral CJK sans + tabular mono */
+  --serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "PingFang SC", Georgia, "Times New Roman", serif;
   --mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, monospace;
-  --sans: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, ui-sans-serif, system-ui, sans-serif;
+  --sans: "PingFang SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont, "Inter", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
 
   /* spacing scale (8pt + one sanctioned half-step) */
   --space-1: 2px;  --s1: var(--space-1);
   --space-2: 4px;  --s2: var(--space-2);
-  --space-2h: 6px; --s2h: var(--space-2h); /* the one sanctioned half-step (absorbs stray 5/6/7px) */
+  --space-2h: 6px; --s2h: var(--space-2h);
   --space-3: 8px;  --s3: var(--space-3);
   --space-4: 12px; --s4: var(--space-4);
   --space-5: 16px; --s5: var(--space-5);
   --space-6: 24px; --s6: var(--space-6);
   --space-7: 32px; --s7: var(--space-7);
 
-  /* radius */
-  --radius-sm: 6px;  --r1: var(--radius-sm);
-  --radius-md: 8px;  --r2: var(--radius-md);
-  --radius-lg: 12px; --r3: var(--radius-lg);
-  --radius-btn: 7px; /* 设计稿:按钮 7px(控件 6 / 卡片 8–12 之间) */
+  /* crisp editorial radius (publication precision, not bubbly SaaS cards) */
+  --radius-sm: 4px;  --r1: var(--radius-sm);
+  --radius-md: 6px;  --r2: var(--radius-md);
+  --radius-lg: 8px;  --r3: var(--radius-lg);
+  --radius-btn: 5px;
   --radius-pill: 999px;
 
-  /* motion (design handoff): control-state / card-move / entrance + the one easing */
-  --t-fast: 120ms;
-  --t-move: 240ms;
-  --t-enter: 400ms;
+  /* motion: snappy tactile state transitions */
+  --t-fast: 110ms;
+  --t-move: 220ms;
+  --t-enter: 340ms;
   --ease: cubic-bezier(.2, .8, .2, 1);
 
-  /* glass panels: pair the per-theme --glass-bg with this blur radius */
-  --glass-blur: 14px;
+  --glass-blur: 10px;
 
-  /* speaker palette — SAME values in both themes; chip text is always --chip-fg
-     so labels stay legible on these mid-bright fills light & dark */
+  /* mineral-pigment speaker palette */
   --spk-self: #7fd1a8;
-  --spk-1: #5fb8d4;
-  --spk-2: #d4a75f;
-  --spk-3: #b48ce0;
-  --spk-purple: #8b7ae8; /* 紫强调 — second aurora hue / 情绪 progress line */
-  --chip-fg: #04121a;
+  --spk-1: #3b7a6c;
+  --spk-2: #b68635;
+  --spk-3: #7b628f;
+  --spk-purple: #7b628f;
+  --chip-fg: #faf8f3;
 
   /* type scale (8 real steps, collapsing the audited ~16 sizes) */
   --fs-xs:  11px;  /* meta / badges / hints */
@@ -113,110 +112,114 @@
   --z-modal-top: 1100;    /* a confirm/nested dialog above a modal */
 }
 
-/* ---- LIGHT colors (Executive Paper & Graphite) ---- */
+/* ---- LIGHT colors (方案 C · 纸墨档案编辑风 — Warm Ivory Paper & Ink) ---- */
 :root,
 :root[data-theme="light"] {
   color-scheme: light;
 
-  /* elevation ladder (page → surface → surface-2 → elev) */
-  --bg:         #f4f6f9;   /* architectural light stone */
-  --surface:    #ffffff;   /* crisp executive panel */
-  --surface-2:  #f1f4f9;   /* inset wells: inputs, textareas, list rows */
-  --elev:       #ffffff;   /* elevated cards */
+  /* elevation ladder: 宣纸暖白画布 → 极轻纸面 → 暖石底井 */
+  --bg:         #faf8f3;   /* fine warm ivory paper */
+  --surface:    #fdfcf9;   /* crisp archival sheet */
+  --surface-2:  #f2eee6;   /* warm limestone wells & inset lists */
+  --elev:       #fdfcf9;   /* flat editorial card surface */
   --panel:      var(--surface);   /* back-compat alias */
   --panel-2:    var(--surface-2); /* back-compat alias */
 
-  /* borders (3:1+ crisp structural hierarchy) */
-  --border:        #dce2ec;  /* hairline divider */
-  --border-strong: #c2ccd9;  /* control outline / interactive edge */
+  /* borders (fine horizontal book-rules) */
+  --border:        #e4ded3;  /* hairline warm taupe rule */
+  --border-strong: #cfc7b8;  /* crisp interactive control edge */
 
-  /* text (WCAG AAA/AA high legibility) */
-  --text:       #0f172a;   /* primary graphite ink */
-  --text-2:     #475569;   /* secondary slate */
-  --text-dim:   #64748b;   /* meta/hints */
+  /* text (徽墨 deep ink high legibility) */
+  --text:       #1f1d1a;   /* primary Hui ink */
+  --text-2:     #545047;   /* secondary warm charcoal */
+  --text-dim:   #7e786c;   /* meta/hints warm stone */
   --text-muted: var(--text-2);
 
-  /* brand accent — Royal Executive Blue */
-  --accent:     #2563eb;
-  --accent-2:   #1d4ed8;   /* hover/active deep indigo */
-  --accent-fg:  #ffffff;   /* crisp white on filled primary buttons */
-  --accent-dim: rgba(37, 99, 235, 0.09);
-  --accent-glow: rgba(37, 99, 235, 0.22);
+  /* heritage dual accents: 松烟青绿 (Primary Action / Verified) + 朱砂印泥 (Seal / Audio Playhead) */
+  --accent:      #2e5a4c;   /* Deep Celadon Pine-Ink Green */
+  --accent-2:    #214439;   /* deeper hover celadon */
+  --accent-fg:   #faf8f3;   /* warm ivory text on filled primary controls */
+  --accent-dim:  rgba(46, 90, 76, 0.08);
+  --accent-glow: rgba(46, 90, 76, 0.16);
 
-  /* semantic status (Acoustic Emerald / Executive Amber / Crimson) */
-  --success: #059669;  --ok: var(--success);
-  --warn:    #d97706;
-  --danger:  #dc2626;  --err: var(--danger);
-  --pending: #64748b;
+  --seal:        #b83b2a;   /* 朱砂印泥 Seal Vermilion */
+  --seal-dim:    rgba(184, 59, 42, 0.09);
 
-  /* sidebar ground — distinct chrome rail */
-  --side: #eceff5;
+  /* semantic status (restrained editorial mineral pigments) */
+  --success: #2e5a4c;  --ok: var(--success);
+  --warn:    #a3601a;  /* warm ochre 赭石 */
+  --danger:  #b83b2a;  --err: var(--danger);
+  --pending: #7e786c;
 
-  /* glass surfaces */
-  --glass-bg: rgba(255, 255, 255, 0.88);
+  /* sidebar ground — warm limestone rail */
+  --side: #f2eee6;
 
-  /* restrained architectural ambient layer */
-  --ambient-grid-line: rgba(15, 23, 42, 0.024);
-  --ambient-aurora-a: rgba(37, 99, 235, 0.035);
-  --ambient-aurora-b: rgba(5, 150, 105, 0.025);
+  /* flat warm paper bar */
+  --glass-bg: rgba(250, 248, 243, 0.95);
 
-  /* crisp elevation shadows */
-  --shadow-1: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 1px rgba(15, 23, 42, 0.03);
-  --shadow-2: 0 10px 28px -10px rgba(15, 23, 42, 0.14), 0 2px 6px -2px rgba(15, 23, 42, 0.06);
-  --shadow: var(--shadow-1);
+  /* zero decorative glow */
+  --ambient-grid-line: transparent;
+  --ambient-aurora-a: transparent;
+  --ambient-aurora-b: transparent;
+
+  /* whisper-light archival elevation (hairline first, never heavy drop shadows) */
+  --shadow-1: 0 1px 2px rgba(31, 29, 26, 0.035);
+  --shadow-2: 0 12px 28px -14px rgba(31, 29, 26, 0.14), 0 2px 6px -2px rgba(31, 29, 26, 0.05);
+  --shadow: none;
 
   /* scrollbar */
-  --scrollbar-thumb: #c5cfdf;
-  --scrollbar-thumb-hover: #9aa8be;
+  --scrollbar-thumb: #d2cabd;
+  --scrollbar-thumb-hover: #b5ab9a;
 }
 
-/* ---- DARK colors (Obsidian Executive Slate — calm, crisp, zero neon) ---- */
+/* ---- DARK colors (徽墨夜读 — Pure Matte Ink-Stone Charcoal, ZERO blue/purple cast) ---- */
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg:         #0b0e14;
-  --surface:    #131822;
-  --surface-2:  #0f131b;   /* inset wells */
-  --elev:       #171d29;   /* elevated executive cards */
+  --bg:         #141311;   /* pure warm ink-stone charcoal */
+  --surface:    #1b1916;   /* matte dark paper */
+  --surface-2:  #171512;   /* recessed dark well */
+  --elev:       #1f1d19;   /* elevated dark sheet */
   --panel:      var(--surface);
   --panel-2:    var(--surface-2);
 
-  --border:        #222a39;
-  --border-strong: #313c52;
+  --border:        #2c2924;
+  --border-strong: #3e3a33;
 
-  --text:       #f1f5f9;
-  --text-2:     #9ba7bc;
-  --text-dim:   #6d7a91;
+  --text:       #ede8df;   /* warm parchment bone */
+  --text-2:     #b2aba0;   /* muted stone */
+  --text-dim:   #827b70;
   --text-muted: var(--text-2);
 
-  --accent:     #3b82f6;   /* executive cobalt — clean contrast on dark */
-  --accent-2:   #60a5fa;
-  --accent-fg:  #ffffff;   /* crisp white text on filled primary controls */
-  --accent-dim: rgba(59, 130, 246, 0.13);
-  --accent-glow: rgba(59, 130, 246, 0.28);
+  --accent:      #3f7a66;   /* celadon jade — crisp AA contrast with ivory text */
+  --accent-2:    #6eb099;   /* light celadon for text links & active states */
+  --accent-fg:   #faf8f3;   /* warm ivory text on filled celadon primary buttons */
+  --accent-dim:  rgba(76, 140, 118, 0.14);
+  --accent-glow: rgba(76, 140, 118, 0.24);
 
-  --success: #10b981;  --ok: var(--success);
-  --warn:    #f59e0b;
-  --danger:  #ef4444;  --err: var(--danger);
-  --pending: #6d7a91;
+  --seal:        #d45342;   /* bright vermilion seal & playhead on ink-stone */
+  --seal-dim:    rgba(212, 83, 66, 0.15);
 
-  /* sidebar ground — quiet architectural rail */
-  --side: #0e1219;
+  --success: #5ba187;  --ok: var(--success);
+  --warn:    #d49442;
+  --danger:  #d45342;  --err: var(--danger);
+  --pending: #827b70;
 
-  /* glass surfaces */
-  --glass-bg: rgba(15, 19, 27, 0.82);
+  /* sidebar ground — deep ink-stone rail */
+  --side: #11100e;
 
-  /* restrained executive atmosphere */
-  --ambient-grid-line: rgba(148, 163, 184, 0.028);
-  --ambient-aurora-a: rgba(59, 130, 246, 0.055);
-  --ambient-aurora-b: rgba(16, 185, 129, 0.035);
+  --glass-bg: rgba(20, 19, 17, 0.94);
 
-  --shadow-1: 0 1px 0 rgba(255,255,255,.03) inset, 0 4px 12px -6px rgba(0,0,0,.55);
-  --shadow-2: 0 1px 0 rgba(255,255,255,.04) inset, 0 14px 32px -12px rgba(0,0,0,.72);
-  --shadow: var(--shadow-1);
+  --ambient-grid-line: transparent;
+  --ambient-aurora-a: transparent;
+  --ambient-aurora-b: transparent;
 
-  --scrollbar-thumb: #2b3548;
-  --scrollbar-thumb-hover: #3e4c66;
+  --shadow-1: 0 1px 0 rgba(255, 250, 240, 0.03) inset;
+  --shadow-2: 0 14px 32px -14px rgba(0, 0, 0, 0.65);
+  --shadow: none;
+
+  --scrollbar-thumb: #36322c;
+  --scrollbar-thumb-hover: #4c473e;
 }
 
 * { box-sizing: border-box; }

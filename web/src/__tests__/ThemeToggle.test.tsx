@@ -46,7 +46,7 @@ describe("ThemeToggle", () => {
     delete document.documentElement.dataset.theme;
   });
 
-  it("defaults to dark when no saved theme exists", () => {
+  it("defaults to light (Paper & Ink Editorial) when no saved theme exists", () => {
     localStorage.removeItem("pcn-theme");
     document.documentElement.removeAttribute("data-theme");
     vi.stubGlobal(
@@ -60,7 +60,7 @@ describe("ThemeToggle", () => {
 
     render(<ThemeHarness />);
 
-    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(document.documentElement.dataset.theme).toBe("light");
   });
 
   it("renders a pressed sun toggle while in dark theme", () => {
@@ -122,8 +122,8 @@ describe("theme.css token foundation", () => {
 describe("index.html pre-paint theme", () => {
   const html = readFileSync(resolve(process.cwd(), "index.html"), "utf8");
 
-  it("defaults unsaved users to dark before the app bundle runs", () => {
-    expect(html).toContain('saved === "light" || saved === "dark" ? saved : "dark"');
+  it("defaults unsaved users to light (Paper & Ink Editorial) before the app bundle runs", () => {
+    expect(html).toContain('saved === "light" || saved === "dark" ? saved : "light"');
     expect(html).not.toContain("prefers-color-scheme");
   });
 });

@@ -16,9 +16,10 @@ All notable changes to **WenJun (闻君)** are documented in this file.
 - **Universal `.ics` & CalDAV Calendar Priors**:
   - Added zero-dependency RFC 5545 parser (`context_priors/ics.py`) behind `CalendarPriorPort` supporting local `.ics` files/directories, read-only CalDAV/iCal feeds, inline uploads, timezone offsets, `DURATION`, `ATTENDEE`/`ORGANIZER`, and `STATUS:CANCELLED` pruning.
   - Added `wenjun priors sync-ics` CLI command, `POST /api/context/priors/ics/sync` endpoint, Web top-bar **导入日程** button, and dynamic `CALENDAR PRIOR (ICS)` badges.
-- **Executive UI/UX Redesign & Promo Showcase Assets**:
-  - Redesigned Dark (Obsidian Slate) and Light (Paper & Graphite) themes with unified tactile trigger responses (`hover` elevation, active press feedback, WCAG 3:1 focus rings, `aria-busy` sheen, and confirmation pulses).
-  - Added high-DPI interface gallery screenshots (`docs/assets/*.png`), interactive workflow GIF (`docs/assets/wenjun-demo.gif`), 1440×810 HD promo video (`docs/assets/wenjun-promo.mp4`), and standalone interactive showcase page (`docs/showcase.html`).
+- **Paper & Ink Editorial UI Redesign & Promo Showcase Assets**:
+  - Replaced dark-blue AI SaaS styling with **Paper & Ink Editorial Dossier** default light theme (`#FAF8F3` warm ivory paper, `#F2EEE6` limestone rail, Song/Ming serif display titles, `#B83B2A` vermilion seal/playhead, `#2E5A4C` deep celadon primary controls) and **Warm Ink-Stone** dark theme (`#141311`, zero blue/purple cast).
+  - Updated 2D UMAP Voiceprint Map to a refined mineral-pigment palette with theme-aware cartographic gridlines and removed decorative ambient glow/grid overlays.
+  - Added matching Paper & Ink interface screenshots (`docs/assets/*.png`), interactive workflow GIF (`docs/assets/wenjun-demo.gif`), 1440×810 HD promo video (`docs/assets/wenjun-promo.mp4`), and standalone interactive showcase page (`docs/showcase.html`).
 
 ## [0.1.0] - 2026-12-15
 

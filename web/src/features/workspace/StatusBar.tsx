@@ -101,7 +101,7 @@ export function StatusBar({
             />
             <button
               type="button"
-              className="primary statusbar-upload-btn"
+              className="ghost statusbar-upload-btn"
               disabled={uploading}
               aria-busy={uploading}
               onClick={() => audioInputRef.current?.click()}

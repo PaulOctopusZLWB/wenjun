@@ -6,7 +6,7 @@ export type Theme = "light" | "dark";
 const KEY = "pcn-theme";
 
 /** Read the theme the pre-paint script already applied to <html>, falling back to
- *  the saved value and then the product default: dark command-room mode. */
+ *  the saved value and then the product default: light (Paper & Ink Editorial). */
 function readInitialTheme(): Theme {
   const attr = document.documentElement.dataset.theme;
   if (attr === "light" || attr === "dark") return attr;
@@ -16,7 +16,7 @@ function readInitialTheme(): Theme {
   } catch {
     /* persistence is best-effort */
   }
-  return "dark";
+  return "light";
 }
 
 /** Light/dark theme controller: keeps <html data-theme> + localStorage('pcn-theme') in

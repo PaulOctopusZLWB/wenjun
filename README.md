@@ -20,9 +20,9 @@ English | [简体中文](README.zh-CN.md) | [Promo Video (MP4)](docs/assets/wenj
 
 ## Interface Gallery
 
-| Executive Dark Mode (Inbox + ICS Prior + Obsidian Bridge) | Executive Light Mode (Paper & Graphite) |
+| Paper & Ink Editorial (Default — Inbox + ICS Prior + Obsidian Bridge) | Warm Ink-Stone Dark Mode (Zero Neon) |
 | --- | --- |
-| ![Inbox Dark](docs/assets/inbox-dark.png) | ![Inbox Light](docs/assets/inbox-light.png) |
+| ![Inbox Paper & Ink](docs/assets/inbox-light.png) | ![Inbox Ink-Stone Dark](docs/assets/inbox-dark.png) |
 
 | CAM++ 192D UMAP Voiceprint Map & Identity Gate | Human-in-the-Loop Obsidian Diff Approval Gate |
 | --- | --- |
